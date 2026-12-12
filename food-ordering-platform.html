@@ -1,0 +1,3234 @@
+<!--
+  ============================================================
+  Food Ordering Platform — Single File Web App
+  ------------------------------------------------------------
+  Connected to Bites Backend API (http://localhost:3000/api)
+  ============================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Bites — Premium food ordering platform. Order fresh, fast & flavorful food from your favorite kitchens.">
+<title>Bites — Premium Food Ordering Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Razorpay Checkout SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — DESIGN TOKENS & SYSTEM
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  /* Color Palette — Warm Amber */
+  --bg:#faf6f1;
+  --bg-gradient:linear-gradient(180deg,#faf6f1 0%,#fff5eb 50%,#fef0e3 100%);
+  --surface:rgba(255,255,255,0.82);
+  --surface-solid:#ffffff;
+  --surface-2:rgba(255,241,230,0.6);
+  --surface-3:rgba(255,228,205,0.4);
+  --text:#1a1714;
+  --text-secondary:#4a4540;
+  --text-muted:#8a837b;
+  --border:rgba(200,180,160,0.25);
+  --border-strong:rgba(200,180,160,0.45);
+
+  /* Primary — Vibrant Coral-Orange */
+  --primary:#ff5722;
+  --primary-600:#e64a19;
+  --primary-700:#d84315;
+  --primary-soft:rgba(255,87,34,0.1);
+  --primary-glow:rgba(255,87,34,0.25);
+
+  /* Accent — Golden */
+  --accent:#ff9800;
+  --accent-soft:rgba(255,152,0,0.12);
+
+  /* Semantics */
+  --success:#2e7d32;
+  --success-soft:rgba(46,125,50,0.1);
+  --danger:#c62828;
+  --danger-soft:rgba(198,40,40,0.1);
+  --info:#1565c0;
+
+  /* Elevation */
+  --shadow-xs:0 1px 3px rgba(30,20,10,.06);
+  --shadow-sm:0 2px 8px rgba(30,20,10,.06),0 1px 2px rgba(30,20,10,.04);
+  --shadow-md:0 8px 24px rgba(30,20,10,.08),0 2px 6px rgba(30,20,10,.04);
+  --shadow-lg:0 20px 48px rgba(30,20,10,.1),0 8px 16px rgba(30,20,10,.06);
+  --shadow-xl:0 32px 64px rgba(30,20,10,.14),0 16px 32px rgba(30,20,10,.08);
+
+  /* Glass */
+  --glass-bg:rgba(255,255,255,0.72);
+  --glass-border:rgba(255,255,255,0.35);
+  --glass-blur:16px;
+
+  /* Geometry */
+  --radius-sm:10px;
+  --radius:16px;
+  --radius-lg:24px;
+  --radius-xl:32px;
+  --radius-full:999px;
+
+  /* Motion */
+  --ease-out:cubic-bezier(0.16,1,0.3,1);
+  --ease-spring:cubic-bezier(0.34,1.56,0.64,1);
+  --duration-fast:0.15s;
+  --duration:0.25s;
+  --duration-slow:0.4s;
+
+  /* Spacing */
+  --space-xs:4px;
+  --space-sm:8px;
+  --space-md:16px;
+  --space-lg:24px;
+  --space-xl:32px;
+  --space-2xl:48px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — DARK MODE TOKENS
+   ═══════════════════════════════════════════════════════════ */
+html.dark{
+  --bg:#0e0c0a;
+  --bg-gradient:linear-gradient(180deg,#0e0c0a 0%,#141210 50%,#181510 100%);
+  --surface:rgba(28,24,20,0.85);
+  --surface-solid:#1c1814;
+  --surface-2:rgba(40,34,28,0.6);
+  --surface-3:rgba(50,42,34,0.4);
+  --text:#f5efe8;
+  --text-secondary:#c8c0b5;
+  --text-muted:#8a827a;
+  --border:rgba(80,70,60,0.35);
+  --border-strong:rgba(100,85,70,0.5);
+  --primary:#ff6e40;
+  --primary-600:#ff8a65;
+  --primary-700:#ffab91;
+  --primary-soft:rgba(255,110,64,0.15);
+  --primary-glow:rgba(255,110,64,0.3);
+  --accent:#ffb74d;
+  --accent-soft:rgba(255,183,77,0.12);
+  --success:#66bb6a;
+  --success-soft:rgba(102,187,106,0.12);
+  --danger:#ef5350;
+  --danger-soft:rgba(239,83,80,0.12);
+  --shadow-xs:0 1px 3px rgba(0,0,0,.3);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.2);
+  --shadow-md:0 8px 24px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.2);
+  --shadow-lg:0 20px 48px rgba(0,0,0,.4),0 8px 16px rgba(0,0,0,.25);
+  --shadow-xl:0 32px 64px rgba(0,0,0,.5),0 16px 32px rgba(0,0,0,.3);
+  --glass-bg:rgba(28,24,20,0.75);
+  --glass-border:rgba(60,50,40,0.4);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — BASE RESET & TYPOGRAPHY
+   ═══════════════════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;height:100%}
+body{
+  font-family:'Inter','Fredoka',system-ui,-apple-system,sans-serif;
+  background:var(--bg);background-image:var(--bg-gradient);
+  background-attachment:fixed;
+  color:var(--text);line-height:1.6;
+  transition:background .5s var(--ease-out),color .3s;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  min-height:100%;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4,h5,h6{font-family:'Fredoka','Inter',sans-serif;line-height:1.2}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--primary-soft);color:var(--primary)}
+
+/* Custom scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:var(--radius-full)}
+::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — ANIMATED BACKGROUND DOTS (subtle)
+   ═══════════════════════════════════════════════════════════ */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background-image:radial-gradient(circle at 1px 1px,var(--border) 1px,transparent 0);
+  background-size:40px 40px;opacity:0.4;
+  pointer-events:none;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(circle at 15% 50%, rgba(255,87,34,0.08), transparent 50%),
+    radial-gradient(circle at 85% 30%, rgba(255,152,0,0.06), transparent 50%);
+  pointer-events:none;
+  animation:meshFloat 15s ease-in-out infinite alternate;
+}
+@keyframes meshFloat{
+  0%{transform:scale(1)}
+  100%{transform:scale(1.1)}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — HEADER (Glassmorphism Navbar)
+   ═══════════════════════════════════════════════════════════ */
+.header{
+  position:sticky;top:0;z-index:50;
+  background:#ffffff;
+  border-bottom:1px solid var(--border);
+  box-shadow: 0 2px 12px rgba(30,20,10,0.03);
+  transition:box-shadow .3s var(--ease-out),background .3s;
+}
+html.dark .header{
+  background:var(--surface-solid);
+  border-bottom:1px solid var(--border);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+}
+.header.scrolled{
+  box-shadow:var(--shadow-md);
+}
+.header-inner{
+  max-width:1280px;margin:0 auto;padding:14px 24px;
+  display:flex;align-items:center;gap:16px;
+}
+
+/* Brand */
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:24px;letter-spacing:-0.5px}
+.brand-mark{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  display:grid;place-items:center;font-size:22px;color:#fff;
+  box-shadow:0 4px 16px var(--primary-glow);
+  transition:transform .3s var(--ease-spring);
+  animation:brandFloat 3s ease-in-out infinite alternate;
+}
+@keyframes brandFloat{
+  0%{transform:translateY(0)}
+  100%{transform:translateY(-4px)}
+}
+.brand-mark:hover{transform:rotate(-10deg) scale(1.1) !important; animation:none;}
+.brand-name{
+  font-family:'Fredoka',sans-serif;
+  color:#000000;
+}
+html.dark .brand-name{
+  color:#ffffff;
+}
+.brand-name span{color:var(--primary)}
+
+/* Search */
+.search{
+  flex:1;max-width:520px;position:relative;
+}
+.search input{
+  width:100%;padding:12px 16px 12px 44px;border-radius:var(--radius-full);
+  border:1.5px solid var(--border);background:var(--surface);
+  color:var(--text);font-size:14.5px;outline:none;
+  transition:all .25s var(--ease-out);
+  box-shadow:var(--shadow-xs);
+}
+.search input::placeholder{color:var(--text-muted)}
+.search input:focus{
+  border-color:var(--primary);background:var(--surface-solid);
+  box-shadow:0 0 0 4px var(--primary-soft),var(--shadow-sm);
+}
+.search::before{
+  content:"🔍";position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  opacity:.55;font-size:15px;pointer-events:none;
+}
+
+#themeBtn{
+  border-radius:var(--radius-full);
+}
+
+/* Header actions */
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:44px;height:44px;border-radius:var(--radius-sm);display:grid;place-items:center;
+  background:var(--surface);border:1.5px solid var(--border);font-size:18px;
+  transition:all .25s var(--ease-out);position:relative;
+  box-shadow:var(--shadow-xs);
+}
+.icon-btn:hover{
+  transform:translateY(-2px);box-shadow:var(--shadow-md);
+  color:var(--primary);border-color:var(--primary-soft);
+  background:var(--primary-soft);
+}
+.icon-btn:active{transform:translateY(0) scale(0.95)}
+
+.cart-badge{
+  position:absolute;top:-7px;right:-7px;background:var(--primary);color:#fff;
+  font-size:11px;font-weight:700;min-width:22px;height:22px;padding:0 6px;
+  border-radius:var(--radius-full);display:grid;place-items:center;
+  box-shadow:0 2px 8px var(--primary-glow);
+  animation:pop .3s var(--ease-spring);
+  border:2px solid var(--surface-solid);
+}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — LAYOUT
+   ═══════════════════════════════════════════════════════════ */
+.container{max-width:1280px;margin:0 auto;padding:28px 24px 140px}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — HERO SECTION (Animated Gradient + Particles)
+   ═══════════════════════════════════════════════════════════ */
+.hero{
+  background: linear-gradient(90deg, #ffebe0 0%, #fff6f0 100%);
+  border:1px solid var(--border);
+  border-radius:var(--radius-xl);
+  padding:48px 60px;margin-bottom:36px;
+  display:flex;align-items:center;justify-content:space-between;gap:40px;
+  box-shadow:var(--shadow-lg);
+  position:relative;overflow:hidden;
+}
+html.dark .hero{
+  background: var(--surface);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background: radial-gradient(circle at 20% 30%, rgba(255, 87, 34, 0.12), transparent 40%),
+              radial-gradient(circle at 80% 70%, rgba(255, 152, 0, 0.08), transparent 40%);
+  pointer-events:none;
+  animation: heroAura 10s ease infinite alternate;
+}
+@keyframes heroAura {
+  0% { transform: scale(1) rotate(0deg); }
+  100% { transform: scale(1.1) rotate(5deg); }
+}
+.hero-content{
+  flex:1;max-width:550px;position:relative;z-index:2;
+}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 16px;border-radius:var(--radius-full);
+  background:rgba(255, 87, 34, 0.1);
+  border: 1px solid rgba(255, 87, 34, 0.25);
+  color:var(--primary);font-size:12px;font-weight:700;letter-spacing:0.8px;
+  text-transform:uppercase;margin-bottom:20px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(255, 87, 34, 0.1);
+}
+.hero h1{
+  font-family:'Fredoka',sans-serif;
+  font-size:clamp(32px,4vw,54px);font-weight:900;line-height:1.15;margin-bottom:16px;
+  letter-spacing:-1.5px;
+  color: #332720;
+  opacity: 0;
+  transform: translateY(24px);
+  animation: slideUpFade 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+html.dark .hero h1{
+  color: #fff5eb;
+}
+@keyframes slideUpFade {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hero .highlight-text{
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  text-shadow: 0 0 30px rgba(255,87,34,0.3);
+}
+.hero p{
+  font-size:16px;color:var(--text-secondary);margin-bottom:32px;
+  line-height:1.6;max-width:480px;
+  opacity:0;transform:translateY(24px);
+  animation: slideUpFade 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s forwards;
+}
+.hero-actions{
+  margin-bottom:32px;
+  opacity:0;transform:translateY(24px);
+  animation: slideUpFade 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s forwards;
+}
+.primary-btn{
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;font-size:16px;font-weight:700;padding:16px 32px;
+  border-radius:var(--radius-full);border:none;cursor:pointer;
+  transition:all .3s var(--ease-spring);
+  box-shadow:0 8px 24px var(--primary-glow);
+}
+.primary-btn:hover{
+  transform:translateY(-4px) scale(1.03);
+  box-shadow:0 12px 32px rgba(255,87,34,0.6);
+}
+.pulse-glow{
+  animation:pulseGlow 2s infinite;
+}
+@keyframes pulseGlow{
+  0%{box-shadow:0 0 0 0 rgba(255,87,34,0.4)}
+  70%{box-shadow:0 0 0 15px rgba(255,87,34,0)}
+  100%{box-shadow:0 0 0 0 rgba(255,87,34,0)}
+}
+.hero-badges{
+  display:flex;gap:12px;flex-wrap:wrap;
+  opacity:0;transform:translateY(24px);
+  animation: slideUpFade 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s forwards;
+}
+.hero-badges span{
+  background:rgba(255,255,255,0.03);
+  padding:8px 14px;
+  border-radius:var(--radius-full);font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:6px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-xs);
+  transition: all 0.3s var(--ease-spring);
+  color:var(--text-secondary);
+}
+.hero-badges span:hover {
+  transform: translateY(-3px) scale(1.05);
+  border-color: var(--primary);
+  background: rgba(255,87,34,0.05);
+  box-shadow: 0 4px 12px rgba(255,87,34,0.1);
+}
+
+.hero-image-wrapper{
+  flex:1;position:relative;display:flex;justify-content:center;
+  min-width:300px;
+}
+.hero-circle-bg{
+  position:absolute;width:300px;height:300px;
+  background:linear-gradient(135deg,var(--accent),var(--primary));
+  border-radius:50%;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  opacity:0.15;filter:blur(40px);
+  animation:pulseCircle 4s infinite alternate ease-in-out;
+}
+@keyframes pulseCircle{
+  0%{transform:translate(-50%,-50%) scale(0.9);opacity:0.1}
+  100%{transform:translate(-50%,-50%) scale(1.1);opacity:0.25}
+}
+.hero-main-img{
+  width:340px;height:340px;border-radius:50%;
+  object-fit:cover;position:relative;z-index:2;
+  box-shadow:0 20px 50px rgba(0,0,0,0.15);
+  animation:heroFloatImage 6s ease-in-out infinite;
+  border:8px solid var(--surface-solid);
+}
+@keyframes heroFloatImage{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-15px)}
+}
+.floating-badge{
+  position:absolute;background:var(--surface-solid);
+  border-radius:var(--radius);padding:10px 16px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:var(--shadow-md);z-index:3;
+  border:1px solid var(--border);
+}
+.floating-badge .emoji{font-size:24px}
+.floating-badge div{display:flex;flex-direction:column}
+.floating-badge strong{font-size:14px;color:var(--text);line-height:1.2}
+.floating-badge small{font-size:11px;color:var(--text-muted);line-height:1.2}
+.badge-1{top:10%;left:-20px;animation:floatBadge 5s infinite ease-in-out}
+.badge-2{bottom:15%;right:-30px;animation:floatBadge 6s infinite ease-in-out 1s}
+@keyframes floatBadge{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — OFFERS BANNER
+   ═══════════════════════════════════════════════════════════ */
+.offers-banner{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:20px;margin-bottom:48px;
+}
+.offer-card{
+  border-radius:var(--radius-lg);padding:24px;
+  display:flex;align-items:center;justify-content:space-between;
+  overflow:hidden;position:relative;color:#fff;
+  box-shadow:var(--shadow-sm);transition:transform .3s var(--ease-spring);
+  cursor:pointer;
+}
+.offer-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.bg-gradient-1{background:linear-gradient(135deg,#ff4b2b,#ff416c)}
+.bg-gradient-2{background:linear-gradient(135deg,#f2994a,#f2c94c)}
+.bg-gradient-3{background:linear-gradient(135deg,#8E2DE2,#4A00E0)}
+
+.offer-text{position:relative;z-index:2;flex:1}
+.offer-text h3{font-size:24px;font-weight:800;margin-bottom:4px;text-shadow:0 2px 4px rgba(0,0,0,0.2)}
+.offer-text p{font-size:14px;opacity:.9;margin-bottom:12px}
+.coupon-code{
+  display:inline-block;padding:6px 12px;background:rgba(255,255,255,0.2);
+  border-radius:6px;font-size:11px;font-weight:700;letter-spacing:1px;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  border:1px dashed rgba(255,255,255,0.5);
+}
+.offer-img{
+  width:100px;height:100px;border-radius:50%;object-fit:cover;
+  position:relative;z-index:2;box-shadow:0 8px 16px rgba(0,0,0,0.2);
+  border:3px solid rgba(255,255,255,0.3);
+  transform:rotate(-10deg);transition:transform .3s;
+}
+.offer-card:hover .offer-img{transform:rotate(0) scale(1.1)}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — SECTION TITLES
+   ═══════════════════════════════════════════════════════════ */
+.section-title{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:36px 0 18px;
+}
+.section-title h2{
+  font-family:'Fredoka',sans-serif;font-size:24px;font-weight:800;
+  letter-spacing:-0.3px;
+  background:linear-gradient(135deg,var(--text) 0%,var(--text-secondary) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — CATEGORY CHIPS (Pill Navigation)
+   ═══════════════════════════════════════════════════════════ */
+.chips{
+  display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;
+  scrollbar-width:thin;
+  -ms-overflow-style:none;
+}
+.chips::-webkit-scrollbar{height:3px}
+.chips::-webkit-scrollbar-thumb{background:var(--primary-soft);border-radius:var(--radius-full)}
+.chip{
+  flex-shrink:0;padding:10px 22px;border-radius:var(--radius-full);
+  background:rgba(255, 255, 255, 0.03);border:1.5px solid var(--border);
+  font-size:14px;font-weight:600;transition:all .3s var(--ease-spring);
+  white-space:nowrap;box-shadow:var(--shadow-xs);
+  display:flex;align-items:center;gap:8px;
+  backdrop-filter: blur(10px);
+}
+.chip:hover{
+  border-color:var(--primary);color:var(--primary);
+  transform:translateY(-3px) scale(1.03);box-shadow:0 6px 15px rgba(255,87,34,0.15);
+}
+.chip .chip-icon {
+  transition: transform 0.3s var(--ease-spring);
+}
+.chip:hover .chip-icon {
+  transform: scale(1.25) rotate(10deg);
+}
+.chip.active{
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;border-color:transparent;
+  box-shadow:0 8px 24px rgba(255,87,34,0.4);
+  transform:translateY(-3px) scale(1.02);
+}
+
+.filter-row{display:flex;align-items:center;gap:12px;margin:18px 0 10px;flex-wrap:wrap}
+.toggle{
+  display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:var(--radius-full);
+  background:rgba(255, 255, 255, 0.03);border:1.5px solid var(--border);font-size:13px;font-weight:600;
+  box-shadow:var(--shadow-xs);transition:all .3s var(--ease-spring);
+  backdrop-filter: blur(10px);
+}
+.toggle:hover{border-color:var(--success);transform:translateY(-2px);box-shadow:var(--shadow-sm);}
+.toggle input{accent-color:var(--success);width:16px;height:16px}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — MENU CARD GRID
+   ═══════════════════════════════════════════════════════════ */
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;
+}
+.card{
+  background:var(--surface);border-radius:var(--radius-lg);overflow:hidden;
+  border:1.5px solid var(--border);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;
+  transition:all .35s var(--ease-out);
+  position:relative;
+  cursor:pointer;
+}
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:var(--radius-lg);
+  background:linear-gradient(135deg,var(--primary-soft),transparent);
+  opacity:0;transition:opacity .35s var(--ease-out);pointer-events:none;z-index:0;
+}
+.card:hover{
+  transform:translateY(-8px) scale(1.02) rotate(-1deg);
+  box-shadow:var(--shadow-xl);
+  border-color:var(--primary-soft);
+}
+.card:hover::before{opacity:1}
+
+/* Scroll-reveal entrance */
+.card{
+  animation:cardReveal .8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes cardReveal{
+  from{opacity:0;transform:translateY(40px) scale(0.9) rotate(2deg)}
+  to{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+
+.card-img{
+  height:180px;display:block;
+  background:linear-gradient(145deg,var(--surface-2),var(--primary-soft));
+  position:relative;overflow:hidden;
+}
+.card-img img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .5s var(--ease-out),filter .3s;
+  display:block;
+}
+.card:hover .card-img img{
+  transform:scale(1.08);
+}
+.card-img::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.08) 100%);
+  pointer-events:none;z-index:1;
+}
+.card-img::before{
+  content:"";position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);
+  transition:none;pointer-events:none;z-index:2;
+}
+.card:hover .card-img::before{
+  animation:shimmer 1.2s ease;
+}
+@keyframes shimmer{
+  0%{left:-100%}100%{left:100%}
+}
+
+.veg-dot{
+  position:absolute;top:12px;left:12px;width:20px;height:20px;border-radius:5px;
+  background:var(--surface-solid);border:2px solid var(--success);display:grid;place-items:center;
+  box-shadow:var(--shadow-xs);z-index:1;
+}
+.veg-dot::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--success)}
+.veg-dot.nonveg{border-color:var(--danger)}
+.veg-dot.nonveg::after{background:var(--danger)}
+
+.popular-tag{
+  position:absolute;top:12px;right:12px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;font-size:11px;font-weight:700;padding:5px 12px;
+  border-radius:var(--radius-full);z-index:1;
+  box-shadow:0 2px 8px var(--primary-glow);
+  letter-spacing:0.3px;
+}
+
+.card-body{padding:16px 18px;flex:1;display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.card-title{font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;letter-spacing:-0.2px}
+.card-desc{font-size:13px;color:var(--text-muted);flex:1;line-height:1.5}
+.card-meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.price{font-family:'Fredoka',sans-serif;font-weight:800;font-size:18px;letter-spacing:-0.3px}
+.rating{font-size:12.5px;color:var(--text-muted);display:flex;align-items:center;gap:4px}
+
+.add-btn{
+  padding:9px 18px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;border-radius:var(--radius-full);
+  font-weight:700;font-size:13px;
+  transition:all .3s var(--ease-spring);
+  box-shadow:0 4px 12px var(--primary-glow);
+  animation:btnPulse 2s infinite alternate;
+}
+@keyframes btnPulse{
+  0%{box-shadow:0 4px 12px var(--primary-glow)}
+  100%{box-shadow:0 4px 20px rgba(255,87,34,0.6)}
+}
+.add-btn:hover{
+  transform:scale(1.1) translateY(-2px);
+  box-shadow:0 6px 20px rgba(255,87,34,0.8);
+  animation:none;
+}
+.add-btn:active{transform:scale(0.96)}
+
+.qty-ctrl{
+  display:flex;align-items:center;gap:6px;
+  background:var(--surface-2);border-radius:var(--radius-sm);
+  padding:4px;border:1.5px solid var(--border);
+}
+.qty-ctrl button{
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-600));
+  color:#fff;font-weight:700;font-size:14px;
+  transition:all .2s var(--ease-out);
+  box-shadow:var(--shadow-xs);
+}
+.qty-ctrl button:hover{transform:scale(1.1)}
+.qty-ctrl button:active{transform:scale(0.9)}
+.qty-ctrl span{min-width:24px;text-align:center;font-weight:700;font-size:14px}
+
+/* Empty */
+.empty{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.empty-emoji{font-size:64px;margin-bottom:14px}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — CART DRAWER (Glassmorphism Slide Panel)
+   ═══════════════════════════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;z-index:90;
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .35s var(--ease-out);
+}
+.overlay.open{opacity:1;pointer-events:auto}
+
+.drawer{
+  position:fixed;top:0;right:0;height:100%;width:440px;max-width:100%;
+  background:var(--glass-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  z-index:100;box-shadow:var(--shadow-xl);
+  transform:translateX(100%);transition:transform .4s var(--ease-out);
+  display:flex;flex-direction:column;
+  border-left:1px solid var(--glass-border);
+}
+.drawer.open{transform:translateX(0)}
+.drawer-header{
+  padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface-2);
+}
+.drawer-header h3{font-family:'Fredoka',sans-serif;font-size:20px;font-weight:800}
+.drawer-body{flex:1;overflow-y:auto;padding:18px 24px}
+.drawer-footer{
+  padding:18px 24px;border-top:1px solid var(--border);
+  background:var(--surface);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+
+.cart-item{
+  display:flex;gap:14px;padding:14px 0;border-bottom:1px dashed var(--border);
+  animation:cardReveal .35s var(--ease-out) both;
+}
+.cart-item:last-child{border-bottom:none}
+.cart-item-img{
+  width:58px;height:58px;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,var(--surface-2),var(--primary-soft));
+  display:grid;place-items:center;font-size:28px;flex-shrink:0;
+  box-shadow:var(--shadow-xs);
+}
+.cart-item-info{flex:1}
+.cart-item-info h4{font-size:14.5px;font-weight:700;margin-bottom:4px}
+.cart-item-info .price{font-size:14px;color:var(--primary);font-weight:700}
+.cart-item-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.remove-btn{
+  color:var(--danger);font-size:12px;font-weight:600;
+  padding:2px 8px;border-radius:var(--radius-full);
+  transition:all .2s;
+}
+.remove-btn:hover{background:var(--danger-soft)}
+
+.summary-row{display:flex;justify-content:space-between;padding:7px 0;font-size:14px;color:var(--text-muted)}
+.summary-row.total{
+  color:var(--text);font-weight:800;font-size:18px;
+  padding-top:14px;margin-top:8px;border-top:2px solid var(--border);
+}
+
+.btn-primary{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;border-radius:var(--radius);
+  font-family:'Fredoka',sans-serif;font-weight:700;font-size:15.5px;
+  margin-top:14px;
+  transition:all .25s var(--ease-out);
+  box-shadow:0 4px 16px var(--primary-glow);
+  letter-spacing:0.3px;
+}
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px var(--primary-glow);
+}
+.btn-primary:active{transform:translateY(0) scale(0.98)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — CHECKOUT FORM
+   ═══════════════════════════════════════════════════════════ */
+.form-group{margin-bottom:16px}
+.form-group label{
+  display:block;font-size:13px;font-weight:600;margin-bottom:7px;
+  color:var(--text-secondary);letter-spacing:0.2px;
+}
+.form-group input,.form-group textarea{
+  width:100%;padding:12px 14px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--border);background:var(--surface);
+  color:var(--text);font-size:14.5px;outline:none;
+  transition:all .25s var(--ease-out);
+  box-shadow:var(--shadow-xs);
+}
+.form-group input:focus,.form-group textarea:focus{
+  border-color:var(--primary);background:var(--surface-solid);
+  box-shadow:0 0 0 4px var(--primary-soft),var(--shadow-sm);
+}
+.form-group input::placeholder,.form-group textarea::placeholder{color:var(--text-muted)}
+
+.pay-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pay-option{
+  padding:14px 8px;border-radius:var(--radius);
+  border:2px solid var(--border);background:var(--surface);
+  text-align:center;font-size:12.5px;font-weight:600;
+  transition:all .25s var(--ease-out);cursor:pointer;
+  box-shadow:var(--shadow-xs);
+}
+.pay-option:hover{border-color:var(--primary-soft);transform:translateY(-2px)}
+.pay-option.active{
+  border-color:var(--primary);background:var(--primary-soft);color:var(--primary);
+  box-shadow:0 4px 12px var(--primary-glow);transform:translateY(-2px);
+}
+.pay-option .icon{font-size:22px;display:block;margin-bottom:6px}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — MODAL (Premium Glassmorphism Dialog)
+   ═══════════════════════════════════════════════════════════ */
+.modal{
+  position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.5);padding:20px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.modal.open{display:flex;animation:modalFadeIn .3s var(--ease-out)}
+@keyframes modalFadeIn{from{opacity:0}to{opacity:1}}
+.modal-content{
+  background:var(--glass-bg);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-xl);max-width:540px;width:100%;
+  max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-xl);
+  animation:modalScaleIn .4s var(--ease-spring);
+}
+@keyframes modalScaleIn{
+  from{transform:scale(.92) translateY(10px);opacity:0}
+  to{transform:scale(1) translateY(0);opacity:1}
+}
+.modal-header{
+  padding:22px 24px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.modal-header h3{font-family:'Fredoka',sans-serif;font-size:20px;font-weight:800}
+.modal-body{padding:24px}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — ORDER TRACKING (Animated Stepper)
+   ═══════════════════════════════════════════════════════════ */
+.tracker{padding:20px 0}
+.order-id{
+  background:linear-gradient(135deg,var(--surface-2),var(--primary-soft));
+  padding:16px 20px;border-radius:var(--radius);text-align:center;margin-bottom:24px;
+  border:1.5px solid var(--border);
+}
+.order-id small{color:var(--text-muted);font-size:12px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase}
+.order-id .id{font-family:'Fredoka',sans-serif;font-weight:800;font-size:20px;color:var(--primary);letter-spacing:2px}
+
+.stepper{display:flex;justify-content:space-between;position:relative;margin:36px 0}
+.stepper::before{
+  content:"";position:absolute;top:20px;left:8%;right:8%;height:4px;
+  background:var(--border);z-index:0;border-radius:var(--radius-full);
+}
+.stepper-fill{
+  position:absolute;top:20px;left:8%;height:4px;
+  background:linear-gradient(90deg,var(--success),#66bb6a);
+  z-index:1;border-radius:var(--radius-full);
+  transition:width .8s var(--ease-out);
+  box-shadow:0 0 8px rgba(46,125,50,.3);
+}
+.step{display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:2;flex:1}
+.step-circle{
+  width:42px;height:42px;border-radius:50%;
+  background:var(--surface-solid);border:3px solid var(--border);
+  display:grid;place-items:center;font-size:17px;
+  transition:all .4s var(--ease-out);
+  box-shadow:var(--shadow-xs);
+}
+.step.done .step-circle{
+  background:linear-gradient(135deg,var(--success),#66bb6a);
+  border-color:var(--success);color:#fff;
+  box-shadow:0 2px 8px rgba(46,125,50,.25);
+}
+.step.active .step-circle{
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  border-color:var(--primary);color:#fff;
+  animation:stepPulse 2s ease-in-out infinite;
+  box-shadow:0 2px 12px var(--primary-glow);
+}
+@keyframes stepPulse{
+  0%,100%{box-shadow:0 0 0 0 var(--primary-glow)}
+  50%{box-shadow:0 0 0 14px transparent}
+}
+.step-label{font-size:11.5px;font-weight:600;text-align:center;color:var(--text-muted)}
+.step.done .step-label,.step.active .step-label{color:var(--text);font-weight:700}
+
+.eta-card{
+  background:linear-gradient(135deg,var(--primary-soft),var(--accent-soft));
+  border-radius:var(--radius);padding:18px;margin:24px 0;
+  display:flex;align-items:center;gap:16px;
+  border:1.5px solid var(--border);
+}
+.eta-icon{font-size:40px}
+.eta-card h4{font-size:13.5px;color:var(--text-muted);font-weight:600;letter-spacing:0.3px;text-transform:uppercase}
+.eta-card .time{font-family:'Fredoka',sans-serif;font-size:26px;font-weight:800;color:var(--primary)}
+
+.map-mock{
+  height:90px;
+  background:linear-gradient(135deg,var(--surface-2),var(--surface-3));
+  border-radius:var(--radius);position:relative;overflow:hidden;
+  border:1.5px solid var(--border);
+}
+.map-line{
+  position:absolute;top:50%;left:5%;right:5%;height:3px;
+  background:repeating-linear-gradient(90deg,var(--primary) 0 10px,transparent 10px 18px);
+  border-radius:var(--radius-full);
+}
+.map-dot{
+  position:absolute;top:50%;left:5%;width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 0 5px var(--primary-soft),0 2px 8px var(--primary-glow);
+  transition:left 1s var(--ease-out);font-size:13px;display:grid;place-items:center;
+}
+.map-dot::after{content:"🛵"}
+.map-start,.map-end{position:absolute;top:50%;transform:translateY(-50%);font-size:20px}
+.map-start{left:2%}
+.map-end{right:2%}
+
+.partner{
+  display:flex;align-items:center;gap:14px;padding:14px;
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--radius);margin-top:16px;
+  box-shadow:var(--shadow-xs);
+}
+.partner-avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;display:grid;place-items:center;
+  font-family:'Fredoka',sans-serif;font-weight:800;font-size:20px;
+  box-shadow:0 2px 8px var(--primary-glow);
+}
+.partner-info h4{font-size:15px;font-weight:700}
+.partner-info small{color:var(--text-muted);font-size:12.5px}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — ORDER HISTORY
+   ═══════════════════════════════════════════════════════════ */
+.history-item{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:16px;margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;
+  box-shadow:var(--shadow-xs);
+  transition:all .25s var(--ease-out);
+}
+.history-item:hover{
+  border-color:var(--primary-soft);box-shadow:var(--shadow-sm);
+  transform:translateX(4px);
+}
+.history-item h4{font-size:15px;font-weight:700}
+.history-item small{color:var(--text-muted);font-size:12px}
+.status-badge{
+  padding:5px 12px;border-radius:var(--radius-full);font-size:11.5px;font-weight:700;
+  background:linear-gradient(135deg,var(--success),#66bb6a);
+  color:#fff;box-shadow:0 2px 6px rgba(46,125,50,.2);
+  letter-spacing:0.3px;
+}
+.status-badge.progress{
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  box-shadow:0 2px 6px var(--primary-glow);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — TOAST NOTIFICATION (Floating Pill)
+   ═══════════════════════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:var(--text);color:var(--bg);padding:14px 24px;
+  border-radius:var(--radius-full);
+  font-size:14.5px;font-weight:600;
+  box-shadow:var(--shadow-xl);z-index:20000;
+  transition:transform .35s var(--ease-spring);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — CONFETTI CANVAS
+   ═══════════════════════════════════════════════════════════ */
+#confettiCanvas{
+  position:fixed;inset:0;z-index:300;pointer-events:none;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UI DESIGN — FOOTER
+   ═══════════════════════════════════════════════════════════ */
+footer{
+  text-align:center;padding:36px 24px;color:var(--text-muted);font-size:13.5px;
+  border-top:1px solid var(--border);margin-top:48px;
+  background:var(--surface-2);
+}
+footer a{color:var(--primary);font-weight:600}
+footer .footer-brand{
+  font-family:'Fredoka',sans-serif;font-weight:800;font-size:18px;
+  color:var(--text);margin-bottom:8px;display:block;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   AUTH SCREEN & USER PROFILE
+   ═══════════════════════════════════════════════════════════ */
+.auth-screen{
+  position:fixed;inset:0;z-index:10000;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg);background-image:var(--bg-gradient);
+  background-attachment:fixed;
+  transition:opacity .5s var(--ease-out),transform .5s var(--ease-out);
+}
+.auth-screen.hidden{
+  opacity:0;pointer-events:none;transform:scale(1.02);
+}
+.auth-bg{
+  position:absolute;inset:0;overflow:hidden;opacity:.12;pointer-events:none;
+}
+.auth-bg span{
+  position:absolute;font-size:clamp(28px,5vw,48px);
+  animation:floatFood 12s infinite ease-in-out;
+  will-change:transform;
+}
+@keyframes floatFood{
+  0%,100%{transform:translateY(0) rotate(0deg);opacity:.7}
+  25%{transform:translateY(-30px) rotate(10deg);opacity:1}
+  50%{transform:translateY(-15px) rotate(-5deg);opacity:.8}
+  75%{transform:translateY(-40px) rotate(8deg);opacity:1}
+}
+
+.auth-container{
+  position:relative;z-index:2;
+  width:min(440px,92vw);
+}
+.auth-brand{
+  text-align:center;margin-bottom:28px;
+}
+.auth-brand-mark{
+  font-size:56px;margin-bottom:8px;
+  animation:brandBounce 2s infinite ease-in-out;
+}
+@keyframes brandBounce{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+.auth-brand h1{
+  font-family:'Fredoka',sans-serif;font-size:36px;font-weight:800;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.auth-brand p{
+  color:var(--text-muted);font-size:14px;margin-top:4px;
+}
+
+.auth-card{
+  background:var(--glass-bg);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);
+  padding:32px 28px;
+  box-shadow:var(--shadow-xl);
+  animation:authCardIn .6s var(--ease-out);
+}
+@keyframes authCardIn{
+  from{opacity:0;transform:translateY(30px) scale(0.95)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.auth-tabs{
+  display:flex;gap:4px;
+  background:var(--surface-2);
+  border-radius:var(--radius-full);
+  padding:4px;margin-bottom:24px;
+}
+.auth-tab{
+  flex:1;padding:10px 16px;border:none;
+  background:transparent;color:var(--text-muted);
+  font-family:'Fredoka',sans-serif;font-size:14px;font-weight:600;
+  border-radius:var(--radius-full);cursor:pointer;
+  transition:all .3s var(--ease-out);
+}
+.auth-tab.active{
+  background:var(--primary);color:#fff;
+  box-shadow:0 4px 12px var(--primary-glow);
+}
+
+.auth-form{display:none}
+.auth-form.active{display:block;animation:formFadeIn .3s var(--ease-out)}
+@keyframes formFadeIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.form-group{margin-bottom:16px;position:relative}
+.form-group label{
+  display:block;font-size:13px;font-weight:600;
+  color:var(--text-secondary);margin-bottom:6px;
+  font-family:'Fredoka',sans-serif;
+}
+.form-group input{
+  width:100%;padding:12px 16px 12px 42px;
+  border:2px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--surface-solid);color:var(--text);
+  font-size:14.5px;font-family:'Inter',sans-serif;
+  transition:all .25s var(--ease-out);
+  outline:none;
+}
+.form-group input:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 4px var(--primary-soft);
+}
+.form-group .input-icon{
+  position:absolute;left:14px;bottom:12px;
+  font-size:16px;pointer-events:none;
+  opacity:.6;
+}
+
+.auth-btn{
+  width:100%;padding:14px;border:none;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;font-size:16px;font-weight:700;
+  font-family:'Fredoka',sans-serif;
+  border-radius:var(--radius);cursor:pointer;
+  transition:all .3s var(--ease-out);
+  box-shadow:0 4px 16px var(--primary-glow);
+  margin-top:8px;position:relative;overflow:hidden;
+}
+.auth-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px var(--primary-glow);
+}
+.auth-btn:active{transform:translateY(0)}
+.auth-btn:disabled{
+  opacity:.6;cursor:not-allowed;
+  transform:none!important;
+}
+.auth-btn .btn-spinner{
+  display:none;width:20px;height:20px;
+  border:3px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .6s linear infinite;
+  margin:0 auto;
+}
+.auth-btn.loading .btn-text{display:none}
+.auth-btn.loading .btn-spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.auth-error{
+  background:var(--danger-soft);color:var(--danger);
+  padding:10px 14px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;margin-bottom:14px;
+  display:none;animation:shake .4s;
+}
+.auth-error.show{display:flex;align-items:center;gap:8px}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+
+.auth-guest{
+  text-align:center;margin-top:16px;
+}
+.auth-guest a{
+  color:var(--text-muted);font-size:13px;
+  text-decoration:none;cursor:pointer;
+  transition:color .2s;
+}
+.auth-guest a:hover{color:var(--primary)}
+
+/* User Profile Button in header */
+.user-btn{
+  display:flex;align-items:center;gap:8px;
+  background:var(--primary-soft);color:var(--primary);
+  border:none;padding:6px 14px 6px 8px;
+  border-radius:var(--radius-full);cursor:pointer;
+  font-family:'Fredoka',sans-serif;font-size:13px;font-weight:600;
+  transition:all .25s var(--ease-out);
+}
+.user-btn:hover{background:var(--primary);color:#fff}
+.user-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;display:grid;place-items:center;
+  font-size:13px;font-weight:700;
+}
+
+/* Animated Splash Loader */
+.splash-loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  transition: opacity 0.6s var(--ease-out), visibility 0.6s;
+}
+.splash-loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 87, 34, 0.1), transparent 60%);
+  pointer-events: none;
+  z-index: -1;
+}
+.splash-loader.fade-out{
+  opacity:0;visibility:hidden;
+}
+.splash-content{
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;
+}
+.splash-logo-container{
+  animation: splashFloat 1.8s ease-in-out infinite alternate;
+}
+.splash-logo{
+  font-size:72px;margin-bottom:16px;
+  animation: splashSpin 6s linear infinite;
+  filter: drop-shadow(0 8px 24px var(--primary-glow));
+}
+@keyframes splashFloat{
+  0%{transform:translateY(0)}
+  100%{transform:translateY(-15px)}
+}
+@keyframes splashSpin{
+  0%{transform:rotate(0deg)}
+  100%{transform:rotate(360deg)}
+}
+.splash-text{
+  font-family:'Fredoka',sans-serif;font-size:36px;font-weight:900;
+  letter-spacing:-1px;color:var(--text);margin-bottom:24px;
+}
+.splash-text span{color:var(--primary)}
+.splash-bar{
+  width:140px;height:4px;background:var(--border);
+  border-radius:var(--radius-full);overflow:hidden;
+  position:relative;
+}
+.splash-bar-progress{
+  width:0%;height:100%;
+  background:linear-gradient(90deg,var(--primary),var(--accent));
+  border-radius:var(--radius-full);
+  animation: splashProgress 1.4s ease-in-out forwards;
+}
+@keyframes splashProgress{
+  0%{width:0%}
+  50%{width:60%}
+  100%{width:100%}
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+}
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-mouse-particle {
+  position: absolute;
+  font-size: 20px;
+  pointer-events: none;
+  z-index: 10;
+  animation: mouseParticle 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+@keyframes mouseParticle {
+  0% {
+    opacity: 1;
+    transform: scale(0.6) translate(0, 0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3) translate(var(--tx), var(--ty)) rotate(180deg);
+  }
+}
+
+@media(max-width:768px){
+  .header-inner{padding:12px 16px}
+  .container{padding:20px 16px 120px}
+  .hero{padding:28px 24px;border-radius:var(--radius-lg)}
+  .hero h1{font-size:26px}
+  .search{max-width:none;order:3;flex-basis:100%}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+}
+@media(max-width:480px){
+  .brand-name{display:none}
+  .hero{padding:24px 18px}
+  .hero h1{font-size:22px}
+  .step-label{font-size:10px}
+  .pay-options{grid-template-columns:1fr}
+  .drawer{width:100%}
+  .grid{grid-template-columns:1fr}
+  .section-title h2{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SPLASH LOADER ============ -->
+<div id="splashLoader" class="splash-loader">
+  <div class="splash-content">
+    <div class="splash-logo-container">
+      <div class="splash-logo">🍔</div>
+    </div>
+    <h2 class="splash-text">Bites<span>.</span></h2>
+    <div class="splash-bar">
+      <div class="splash-bar-progress"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AUTH SCREEN / MODAL ============ -->
+<div id="authScreen" class="auth-screen hidden">
+  <div class="auth-bg" id="authBg"></div>
+  <div class="auth-container">
+    <div class="auth-brand">
+      <div class="auth-brand-mark">🍔</div>
+      <h1>Bites<span>.</span></h1>
+      <p>Sign in to order and enjoy fast delivery</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Sign In</button>
+        <button type="button" class="auth-tab" id="tabRegisterBtn" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <div id="authError" class="auth-error"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form active" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="your@email.com" required value="customer@bites.com" />
+          <span class="input-icon">📧</span>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required value="password123" />
+          <span class="input-icon">🔒</span>
+        </div>
+        <button type="submit" class="auth-btn" id="loginSubmitBtn">
+          <span class="btn-text">Sign In</span>
+          <div class="btn-spinner"></div>
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form" onsubmit="handleRegisterSubmit(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Your Name" required />
+          <span class="input-icon">👤</span>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="your@email.com" required />
+          <span class="input-icon">📧</span>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="regPhone" placeholder="10-digit mobile number" required pattern="[0-9]{10}" />
+          <span class="input-icon">📞</span>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Minimum 6 characters" required minlength="6" />
+          <span class="input-icon">🔒</span>
+        </div>
+        <button type="submit" class="auth-btn" id="registerSubmitBtn">
+          <span class="btn-text">Create Account</span>
+          <div class="btn-spinner"></div>
+        </button>
+      </form>
+
+      <div class="auth-guest">
+        <a onclick="closeAuthModal()">✕ Continue Browsing as Guest</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ============ HEADER ============ -->
+<header class="header" id="mainHeader">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">🍔</div>
+      <div class="brand-name">Bites<span>.</span></div>
+    </div>
+    <div class="search">
+      <input id="searchInput" type="text" placeholder="Search for butter chicken, biryani, momos..." />
+    </div>
+    <div class="header-actions">
+      <!-- User Profile (hidden until login) -->
+      <button class="user-btn" id="userProfileBtn" style="display:none" title="Your account" onclick="openUserModal()">
+        <div class="user-avatar" id="userAvatar">G</div>
+        <span id="userName">Guest</span>
+      </button>
+
+      <!-- Sign In Button (shown when not logged in) -->
+      <button class="user-btn" id="signInBtn" title="Sign In" onclick="openAuthModal('login')">
+        <span>Sign In</span>
+      </button>
+
+      <button class="icon-btn" id="settingsBtn" title="Settings" onclick="openSettingsModal()">⚙️</button>
+      <button class="icon-btn" id="historyBtn" title="Order History">📜</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+      <button class="icon-btn" id="cartBtn" title="Cart">
+        🛒
+        <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MAIN ============ -->
+<main class="container">
+  <!-- Hero -->
+  <section class="hero" id="heroSection">
+    <div class="hero-content">
+      <div class="hero-pill">✨ NEW MENU LAUNCHED</div>
+      <h1>Hungry?<br>We got you<br><span class="highlight-text">covered.</span></h1>
+      <p>Fresh, fast & flavorful — order from your favorite kitchen in a few taps. Real flavors, delivered right to your door.</p>
+      <div class="hero-actions">
+        <button class="primary-btn pulse-glow" onclick="document.getElementById('chips').scrollIntoView({behavior:'smooth'})">Explore Menu →</button>
+      </div>
+      <div class="hero-badges">
+        <span>⚡ 30 min delivery</span>
+        <span>🎉 Free above ₹499</span>
+        <span>⭐ 4.6 rated</span>
+        <span>🔒 Safe packaging</span>
+      </div>
+    </div>
+    <div class="hero-image-wrapper">
+      <div class="hero-circle-bg"></div>
+      <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=600&fit=crop&q=80" alt="Delicious Burger" class="hero-main-img" />
+      <div class="floating-badge badge-1">
+        <span class="emoji">🍕</span>
+        <div>
+          <strong>Super Fast</strong>
+          <small>Delivery</small>
+        </div>
+      </div>
+      <div class="floating-badge badge-2">
+        <span class="emoji">⭐</span>
+        <div>
+          <strong>Top Rated</strong>
+          <small>4.8/5.0</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Special Offers Banner -->
+  <section class="offers-banner reveal">
+    <div class="offer-card bg-gradient-1">
+      <div class="offer-text">
+        <h3>Flat 50% OFF</h3>
+        <p>On your first 3 orders</p>
+        <span class="coupon-code">USE CODE: BITES50</span>
+      </div>
+      <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=200&h=200&fit=crop&q=80" class="offer-img" />
+    </div>
+    <div class="offer-card bg-gradient-2">
+      <div class="offer-text">
+        <h3>Free Dessert 🍰</h3>
+        <p>On orders above ₹599</p>
+        <span class="coupon-code">USE CODE: SWEETTREAT</span>
+      </div>
+      <img src="https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=200&h=200&fit=crop&q=80" class="offer-img" />
+    </div>
+    <div class="offer-card bg-gradient-3">
+      <div class="offer-text">
+        <h3>Combo Bonanza 🍱</h3>
+        <p>Save 20% on all Combos</p>
+        <span class="coupon-code">USE CODE: COMBO20</span>
+      </div>
+      <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=200&h=200&fit=crop&q=80" class="offer-img" />
+    </div>
+  </section>
+
+  <!-- Popular -->
+  <section class="reveal">
+    <div class="section-title"><h2>🔥 Popular Right Now</h2></div>
+    <div class="grid" id="popularGrid"></div>
+  </section>
+
+  <!-- All items -->
+  <section class="reveal" style="margin-top:28px">
+    <div class="section-title"><h2>📋 Browse Menu</h2></div>
+    <div class="chips" id="chips"></div>
+    <div class="filter-row">
+      <label class="toggle"><input type="checkbox" id="vegOnly"/> Veg only 🌿</label>
+      <span id="resultCount" style="font-size:13px;color:var(--text-muted);font-weight:500"></span>
+    </div>
+    <div class="grid" id="menuGrid" style="margin-top:14px"></div>
+  </section>
+</main>
+
+<!-- ============ CART DRAWER ============ -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer">
+  <div class="drawer-header">
+    <h3>🛒 Your Cart</h3>
+    <button class="icon-btn" id="closeCart">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-footer" id="cartFooter"></div>
+</aside>
+
+<!-- ============ PRODUCT DETAIL MODAL ============ -->
+<div class="modal" id="productModal">
+  <div class="modal-content" style="max-width:500px">
+    <div class="modal-header">
+      <h3 id="pmTitle">Product Details</h3>
+      <button class="icon-btn" onclick="closeModal('productModal')">✕</button>
+    </div>
+    <div class="modal-body" id="pmBody" style="padding:20px; display:flex; flex-direction:column; gap:16px;">
+      <!-- Details populated dynamically by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ============ USER PROFILE MODAL ============ -->
+<div class="modal" id="userModal">
+  <div class="modal-content" style="max-width:400px">
+    <div class="modal-header">
+      <h3>👤 Your Account</h3>
+      <button class="icon-btn" onclick="closeModal('userModal')">✕</button>
+    </div>
+    <div class="modal-body" style="padding:20px; display:flex; flex-direction:column; gap:16px;">
+      <div style="display:flex;align-items:center;gap:16px;background:var(--surface-2);padding:14px;border-radius:var(--radius);border:1.5px solid var(--border)">
+        <div class="user-avatar" id="modalUserAvatar" style="width:48px;height:48px;font-size:22px">U</div>
+        <div>
+          <h4 id="modalUserName" style="font-family:'Fredoka',sans-serif;font-size:18px">Customer</h4>
+          <small id="modalUserEmail" style="color:var(--text-muted)">customer@bites.com</small><br/>
+          <small id="modalUserPhone" style="color:var(--text-muted)">Phone: -</small>
+        </div>
+      </div>
+      <button class="btn-primary" style="background:linear-gradient(135deg,var(--danger),#e53935);box-shadow:0 4px 14px rgba(198,40,40,.25)" onclick="handleLogout()">
+        🚪 Log Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS MODAL ============ -->
+<div class="modal" id="settingsModal">
+  <div class="modal-content" style="max-width:440px">
+    <div class="modal-header">
+      <h3>⚙️ Settings</h3>
+      <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="modal-body" style="padding:20px; display:flex; flex-direction:column; gap:16px;">
+      <!-- Profile Section -->
+      <div style="border-bottom:1.5px solid var(--border);padding-bottom:16px">
+        <h4 style="font-family:'Fredoka',sans-serif;font-weight:700;margin-bottom:12px;color:var(--primary)">👤 User Profile</h4>
+        <div class="form-group" style="margin-bottom:12px">
+          <label>Name</label>
+          <input id="settingsName" type="text" placeholder="Enter your name" />
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label>Phone Number</label>
+          <input id="settingsPhone" type="tel" placeholder="10-digit mobile number" />
+        </div>
+        <div class="form-group">
+          <label>Default Address</label>
+          <textarea id="settingsAddress" rows="2" placeholder="House/Flat, Street, Pincode"></textarea>
+        </div>
+      </div>
+      
+      <!-- App Preferences Section -->
+      <div style="border-bottom:1.5px solid var(--border);padding-bottom:16px">
+        <h4 style="font-family:'Fredoka',sans-serif;font-weight:700;margin-bottom:12px;color:var(--primary)">🎨 App Preferences</h4>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label class="toggle" style="justify-content:space-between;width:100%;font-size:14px">
+            Enable Animations ✨
+            <input type="checkbox" id="settingsAnimations" />
+          </label>
+          <label class="toggle" style="justify-content:space-between;width:100%;font-size:14px">
+            Sound Effects 🔔
+            <input type="checkbox" id="settingsSounds" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Dietary Preferences Section -->
+      <div>
+        <h4 style="font-family:'Fredoka',sans-serif;font-weight:700;margin-bottom:12px;color:var(--primary)">🥦 Dietary & Allergies</h4>
+        <div class="form-group">
+          <label>Exclude Allergens</label>
+          <select id="settingsAllergen" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none">
+            <option value="None">None (Show All Items)</option>
+            <option value="Dairy">Hide Dairy Products</option>
+            <option value="Gluten">Hide Gluten / Wheat Products</option>
+            <option value="Soy">Hide Soy Products</option>
+            <option value="Fish">Hide Fish Products</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" style="margin-top:8px" onclick="saveSettings()">Save & Apply Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CHECKOUT MODAL ============ -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>🛍️ Checkout</h3>
+      <button class="icon-btn" onclick="closeModal('checkoutModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>📍 Delivery Address</label>
+        <textarea id="addressInput" rows="2" placeholder="House / Flat, Street, City, Pincode"></textarea>
+      </div>
+      <div class="form-group">
+        <label>📞 Phone Number</label>
+        <input id="phoneInput" type="tel" placeholder="10-digit mobile number" />
+      </div>
+      <div class="form-group">
+        <label>🕐 Delivery Time</label>
+        <div class="pay-options" id="timeOptions" style="grid-template-columns:1fr 1fr">
+          <div class="pay-option active" data-time="now"><span class="icon">⚡</span>Deliver Now</div>
+          <div class="pay-option" data-time="later"><span class="icon">🗓️</span>Schedule</div>
+        </div>
+        <div id="scheduleFields" style="display:none;margin-top:12px;gap:10px;grid-template-columns:1fr 1fr">
+          <div>
+            <label style="font-size:12px;color:var(--text-muted);margin-bottom:4px;display:block">Date</label>
+            <input id="scheduleDate" type="date" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none" />
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--text-muted);margin-bottom:4px;display:block">Time</label>
+            <select id="scheduleTime" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none"></select>
+          </div>
+        </div>
+        <small id="scheduleHint" style="display:none;color:var(--text-muted);font-size:12px;margin-top:6px">Slots available in 30-min intervals, 45 min from now up to 7 days.</small>
+      </div>
+      <div class="form-group">
+        <label>💳 Payment Method</label>
+        <div class="pay-options" id="payOptions">
+          <div class="pay-option active" data-pay="Razorpay"><span class="icon">⚡</span>Razorpay (UPI / Card)</div>
+          <div class="pay-option" data-pay="UPI"><span class="icon">📱</span>Direct UPI</div>
+          <div class="pay-option" data-pay="COD"><span class="icon">💵</span>Cash</div>
+        </div>
+      </div>
+
+      <div id="checkoutSummary"></div>
+      <button class="btn-primary" id="placeOrderBtn">🎉 Place Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RAZORPAY SANDBOX MODAL ============ -->
+<div class="modal" id="rzpSandboxModal">
+  <div class="modal-content" style="max-width:440px;text-align:center">
+    <div class="modal-header" style="justify-content:center;border-bottom:none;padding-bottom:0">
+      <div style="width:54px;height:54px;background:rgba(59,130,246,0.12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:8px">
+        ⚡
+      </div>
+    </div>
+    <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:6px">Razorpay Gateway</h3>
+    <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px">
+      Currently in <strong style="color:var(--primary)">Simulation / Sandbox Mode</strong>.<br>
+      Total payable: <strong style="color:var(--text);font-size:1.15rem" id="rzpModalAmount">₹0</strong>
+    </p>
+    <div style="background:rgba(0,0,0,0.03);border:1px dashed var(--border);border-radius:12px;padding:12px;text-align:left;font-size:12px;margin-bottom:18px;line-height:1.5">
+      <div><strong>Order ID:</strong> <span id="rzpModalOrderId"></span></div>
+      <div><strong>Key ID:</strong> <code style="color:#e11d48">.env (RAZORPAY_KEY_ID)</code></div>
+      <div style="margin-top:6px;color:var(--text-muted)">
+        💡 <em>To activate live/test popup, update <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> in the project's <code>.env</code> file.</em>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal('rzpSandboxModal')">Cancel</button>
+      <button class="btn-primary" style="flex:1" id="rzpSimulatePayBtn">Simulate Success</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TRACKING MODAL ============ -->
+<div class="modal" id="trackModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>📦 Track Order</h3>
+      <button class="icon-btn" onclick="closeTrackingModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tracker">
+        <div class="order-id">
+          <small>Order ID</small><br/>
+          <span class="id" id="trackOrderId">—</span>
+        </div>
+        <div class="stepper" id="stepper">
+          <div class="stepper-fill" id="stepperFill" style="width:0%"></div>
+          <div class="step" data-idx="0"><div class="step-circle">📝</div><div class="step-label">Placed</div></div>
+          <div class="step" data-idx="1"><div class="step-circle">👨‍🍳</div><div class="step-label">Preparing</div></div>
+          <div class="step" data-idx="2"><div class="step-circle">🛵</div><div class="step-label">Out for Delivery</div></div>
+          <div class="step" data-idx="3"><div class="step-circle">✅</div><div class="step-label">Delivered</div></div>
+        </div>
+        <div class="eta-card">
+          <div class="eta-icon">⏱️</div>
+          <div>
+            <h4>Estimated Arrival</h4>
+            <div class="time" id="etaTime">25 min</div>
+          </div>
+        </div>
+        <div class="map-mock">
+          <div class="map-start">🏪</div>
+          <div class="map-line"></div>
+          <div class="map-dot" id="mapDot"></div>
+          <div class="map-end">🏠</div>
+        </div>
+        <div class="partner">
+          <div class="partner-avatar" id="partnerAvatar">R</div>
+          <div class="partner-info">
+            <h4 id="partnerName">Rahul Kumar</h4>
+            <small>⭐ 4.8 · Delivery partner</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RESCHEDULE MODAL ============ -->
+<div class="modal" id="rescheduleModal">
+  <div class="modal-content" style="max-width:420px">
+    <div class="modal-header">
+      <h3>🔄 Reschedule Order</h3>
+      <button class="icon-btn" onclick="closeModal('rescheduleModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Update delivery details for order <strong id="rescheduleOrderId" style="color:var(--primary)"></strong>.</p>
+      <div class="form-group">
+        <label>📍 Delivery Address</label>
+        <textarea id="rescheduleAddress" rows="2" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none;resize:vertical"></textarea>
+      </div>
+      <div class="form-group">
+        <label>📞 Phone Number</label>
+        <input id="reschedulePhone" type="tel" placeholder="10-digit mobile number" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none" />
+      </div>
+      <label style="font-size:13px;font-weight:600;margin-bottom:6px;display:block;color:var(--text-secondary)">🕐 New Slot</label>
+      <div style="display:grid;gap:10px;grid-template-columns:1fr 1fr">
+        <div>
+          <label style="font-size:12px;color:var(--text-muted);margin-bottom:4px;display:block">Date</label>
+          <input id="rescheduleDate" type="date" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none" />
+        </div>
+        <div>
+          <label style="font-size:12px;color:var(--text-muted);margin-bottom:4px;display:block">Time</label>
+          <select id="rescheduleTime" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none"></select>
+        </div>
+      </div>
+      <button class="btn-primary" id="confirmRescheduleBtn">✅ Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CANCEL CONFIRM MODAL ============ -->
+<div class="modal" id="cancelModal">
+  <div class="modal-content" style="max-width:400px">
+    <div class="modal-header">
+      <h3>⚠️ Cancel Order?</h3>
+      <button class="icon-btn" onclick="closeModal('cancelModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:18px">Order <strong id="cancelOrderId" style="color:var(--primary)"></strong> will be cancelled and refunded (mock). This can't be undone.</p>
+      <div style="display:flex;gap:10px">
+        <button class="btn-primary" style="background:var(--surface-2);color:var(--text);box-shadow:var(--shadow-sm)" onclick="closeModal('cancelModal')">Keep Order</button>
+        <button class="btn-primary" style="background:linear-gradient(135deg,var(--danger),#e53935);box-shadow:0 4px 12px rgba(198,40,40,.25)" id="confirmCancelBtn">Yes, Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HISTORY MODAL ============ -->
+<div class="modal" id="historyModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>📜 Order History</h3>
+      <button class="icon-btn" onclick="closeModal('historyModal')">✕</button>
+    </div>
+    <div class="modal-body" id="historyBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <span class="footer-brand">Bites<span style="color:var(--primary)">.</span></span>
+</footer>
+
+<script>
+/* ============================================================
+   BACKEND CONFIGURATION & REUSABLE API HELPERS
+   ============================================================ */
+const API_BASE_URL = "http://localhost:3000/api";
+
+let authToken = localStorage.getItem("bites_token") || "";
+let currentUser = null;
+
+async function apiRequest(endpoint, options = {}) {
+  const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  const url = `${API_BASE_URL}${cleanEndpoint}`;
+  const headers = options.headers || {};
+
+  if (options.body && typeof options.body === "object" && !(options.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(options.body);
+  }
+
+  if (authToken) {
+    headers["Authorization"] = `Bearer ${authToken}`;
+  }
+  options.headers = headers;
+
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch (netErr) {
+    console.error("Network error connecting to backend:", netErr);
+    const friendlyMsg = "Unable to connect to the server. Please make sure the Bites backend is running.";
+    toast(friendlyMsg);
+    throw new Error(friendlyMsg);
+  }
+
+  let data = null;
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    try {
+      data = await response.json();
+    } catch (e) {
+      data = null;
+    }
+  } else {
+    data = await response.text();
+  }
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      console.warn("Authentication invalid or expired (401)");
+      authToken = "";
+      currentUser = null;
+      localStorage.removeItem("bites_token");
+      localStorage.removeItem("bites_user");
+      updateAuthUI(null);
+      toast("Session expired. Please sign in again.");
+      openAuthModal("login");
+    } else if (response.status === 400) {
+      const err = (data && data.error) || "Invalid request. Please check input.";
+      toast(err);
+    } else if (response.status === 404) {
+      const err = (data && data.error) || "Resource not found.";
+      toast(err);
+    } else if (response.status >= 500) {
+      const err = (data && data.error) || "Server error. Please try again later.";
+      toast(err);
+    }
+    const errObj = new Error((data && data.error) || `HTTP error ${response.status}`);
+    errObj.status = response.status;
+    errObj.data = data;
+    throw errObj;
+  }
+
+  return data;
+}
+
+async function apiGet(endpoint) {
+  return apiRequest(endpoint, { method: "GET" });
+}
+
+async function apiPost(endpoint, data) {
+  return apiRequest(endpoint, { method: "POST", body: data });
+}
+
+async function apiPut(endpoint, data) {
+  return apiRequest(endpoint, { method: "PUT", body: data });
+}
+
+async function apiDelete(endpoint) {
+  return apiRequest(endpoint, { method: "DELETE" });
+}
+
+/* ============================================================
+   DATA & CATEGORIES
+   ============================================================ */
+let MENU = [];
+const CATEGORIES = ["All","Starters","Main Course","Desserts","Beverages","Combos"];
+const CAT_ICONS = {"All":"🍽️","Starters":"🥘","Main Course":"🍛","Desserts":"🍰","Beverages":"🥤","Combos":"🍱"};
+const STAGES = ["Order Placed","Preparing","Out for Delivery","Delivered"];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const defaultSettings = {
+  animations: true,
+  sounds: true,
+  allergen: "None",
+  name: "Customer",
+  phone: "",
+  address: ""
+};
+
+const savedSettings = localStorage.getItem("bitesSettings");
+const state = {
+  cart:{},
+  cartSummary:{subtotal:0, gst:0, delivery:0, total:0, count:0},
+  category:"All",
+  search:"",
+  vegOnly:false,
+  payment:"Razorpay",
+  deliveryTime:"now",
+  orders:[],
+  currentOrder:null,
+  trackPollingTimer:null,
+  settings: savedSettings ? JSON.parse(savedSettings) : defaultSettings
+};
+
+const $ = id => document.getElementById(id);
+
+/* ============================================================
+   MENU RENDERING & FILTERING
+   ============================================================ */
+function renderChips(){
+  $("chips").innerHTML = CATEGORIES.map(c =>
+    `<button class="chip ${state.category===c?'active':''}" data-cat="${c}">
+      <span class="chip-icon">${CAT_ICONS[c]||'🍽️'}</span>
+      <span>${c}</span>
+    </button>`
+  ).join("");
+  document.querySelectorAll(".chip").forEach(b=>{
+    b.onclick=()=>{state.category=b.dataset.cat;renderMenu();renderChips();};
+  });
+}
+
+function itemMatches(item){
+  if(state.category!=="All" && item.cat!==state.category) return false;
+  if(state.vegOnly && !item.veg) return false;
+  if(state.search && !item.name.toLowerCase().includes(state.search.toLowerCase())) return false;
+  
+  // Allergen exclusion check
+  if (state.settings && state.settings.allergen !== "None") {
+    const info = getProductExtraInfo(item);
+    if (info.allergens.toLowerCase().includes(state.settings.allergen.toLowerCase())) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function cardHtml(item, idx){
+  const qty = state.cart[item.id] || 0;
+  const action = qty>0
+    ? `<div class="qty-ctrl" data-id="${item.id}">
+         <button data-act="dec">−</button><span>${qty}</span><button data-act="inc">+</button>
+       </div>`
+    : `<button class="add-btn" data-add="${item.id}">Add +</button>`;
+  return `
+    <div class="card" style="animation-delay:${idx * 0.06}s" onclick="openProductDetail(${item.id}, event)">
+      <div class="card-img">
+        <img src="${item.img}" alt="${item.name}" loading="lazy" />
+        <div class="veg-dot ${item.veg?'':'nonveg'}"></div>
+        ${item.popular?'<div class="popular-tag">🔥 Popular</div>':''}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${item.name}</div>
+        <div class="card-desc">${item.desc}</div>
+        <div class="rating">⭐ ${item.rating} · ${item.cat}</div>
+        <div class="card-meta">
+          <div class="price">₹${item.price}</div>
+          ${action}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderMenu(){
+  const filtered = MENU.filter(itemMatches);
+  $("resultCount").textContent = `${filtered.length} item${filtered.length!==1?'s':''}`;
+  $("menuGrid").innerHTML = filtered.length
+    ? filtered.map((item,i) => cardHtml(item,i)).join("")
+    : `<div class="empty" style="grid-column:1/-1"><div class="empty-emoji">🍽️</div><div>No dishes match your filters.</div></div>`;
+  bindCardEvents($("menuGrid"));
+}
+
+function renderPopular(){
+  const pop = MENU.filter(i=>i.popular && itemMatches(i)).slice(0,4);
+  $("popularGrid").innerHTML = pop.length 
+    ? pop.map((item,i) => cardHtml(item,i)).join("")
+    : `<div class="empty" style="grid-column:1/-1"><div style="font-size:14px;color:var(--text-muted)">No popular items matching your preferences.</div></div>`;
+  bindCardEvents($("popularGrid"));
+}
+
+function bindCardEvents(root){
+  root.querySelectorAll("[data-add]").forEach(b=>{
+    b.onclick=(e)=>{e.stopPropagation(); addToCart(+b.dataset.add);};
+  });
+  root.querySelectorAll(".qty-ctrl").forEach(ctrl=>{
+    const id=+ctrl.dataset.id;
+    ctrl.querySelector('[data-act="inc"]').onclick=(e)=>{e.stopPropagation(); changeQty(id,1);};
+    ctrl.querySelector('[data-act="dec"]').onclick=(e)=>{e.stopPropagation(); changeQty(id,-1);};
+  });
+}
+
+async function loadMenuFromBackend(){
+  try {
+    const raw = await apiGet("/menu");
+    const rawList = Array.isArray(raw) ? raw : ((raw && raw.items) || []);
+    MENU = rawList.map(i => ({
+      ...i,
+      id: i.id,
+      name: i.name,
+      desc: i.description || i.desc || "",
+      cat: i.category || i.cat || "Main Course",
+      price: i.price,
+      veg: Boolean(i.veg),
+      popular: Boolean(i.popular),
+      emoji: i.emoji || "🍽️",
+      rating: i.rating || 4.5,
+      img: i.image_url || i.img || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop&q=80"
+    }));
+    renderMenu();
+    renderPopular();
+  } catch (err) {
+    console.error("Failed to load menu:", err);
+  }
+}
+
+/* ============================================================
+   CART (Connected to Backend /api/cart)
+   ============================================================ */
+async function loadCartFromBackend(){
+  if (!authToken) {
+    state.cart = {};
+    state.cartSummary = {subtotal:0, gst:0, delivery:0, total:0, count:0};
+    renderCart();
+    return;
+  }
+  try {
+    const data = await apiGet("/cart");
+    state.cart = {};
+    if (data && data.items) {
+      data.items.forEach(item => {
+        state.cart[item.id] = item.quantity;
+      });
+    }
+    state.cartSummary = data.summary || {subtotal:0, gst:0, delivery:0, total:0, count:0};
+    renderCart();
+    renderMenu();
+    renderPopular();
+  } catch (err) {
+    console.error("Failed to load cart:", err);
+  }
+}
+
+async function addToCart(id){
+  if (!authToken) {
+    toast("Please sign in to add items to your cart");
+    openAuthModal("login");
+    return;
+  }
+  try {
+    await apiPost("/cart", { item_id: id, quantity: 1 });
+    playSound("add");
+    toast("Added to cart 🛒");
+    await loadCartFromBackend();
+  } catch (err) {
+    console.error("Failed to add to cart:", err);
+  }
+}
+
+async function changeQty(id, d){
+  if (!authToken) {
+    openAuthModal("login");
+    return;
+  }
+  const current = state.cart[id] || 0;
+  const newQty = current + d;
+  try {
+    if (newQty <= 0) {
+      await apiDelete(`/cart/${id}`);
+    } else {
+      await apiPut(`/cart/${id}`, { quantity: newQty });
+    }
+    playSound("click");
+    await loadCartFromBackend();
+  } catch (err) {
+    console.error("Failed to update cart quantity:", err);
+  }
+}
+
+async function removeFromCart(id){
+  if (!authToken) return;
+  try {
+    await apiDelete(`/cart/${id}`);
+    playSound("click");
+    await loadCartFromBackend();
+  } catch (err) {
+    console.error("Failed to remove cart item:", err);
+  }
+}
+
+function cartTotals(){
+  // Never trust frontend math; always return backend calculated summary
+  return state.cartSummary || {subtotal:0, gst:0, delivery:0, total:0, count:0};
+}
+
+function renderCart(){
+  const {subtotal,gst,delivery,total,count} = cartTotals();
+  const badge = $("cartBadge");
+  if(count>0){badge.style.display="grid";badge.textContent=count;}
+  else badge.style.display="none";
+
+  const body = $("cartBody"), footer = $("cartFooter");
+  if(count===0){
+    body.innerHTML = `<div class="empty"><div class="empty-emoji">🛒</div><div>Your cart is empty</div><div style="font-size:13px;color:var(--text-muted);margin-top:8px">Browse the menu and add some delicious items!</div></div>`;
+    footer.innerHTML = "";
+    return;
+  }
+  body.innerHTML = Object.entries(state.cart).map(([id,q])=>{
+    const item = MENU.find(m=>m.id===+id);
+    if (!item) return '';
+    return `
+      <div class="cart-item">
+        <div class="cart-item-img"><img src="${item.img}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" /></div>
+        <div class="cart-item-info">
+          <h4>${item.name}</h4>
+          <div style="font-size:12px;color:var(--text-muted);margin:4px 0;line-height:1.3">${item.desc}</div>
+          <div class="price">₹${item.price*q}</div>
+          <div class="qty-ctrl" style="margin-top:6px;display:inline-flex" data-id="${item.id}">
+            <button data-act="dec">−</button><span>${q}</span><button data-act="inc">+</button>
+          </div>
+        </div>
+        <div class="cart-item-actions">
+          <button class="remove-btn" data-remove="${item.id}">Remove</button>
+        </div>
+      </div>`;
+  }).join("");
+  bindCardEvents(body);
+  body.querySelectorAll("[data-remove]").forEach(b=>{
+    b.onclick=()=>removeFromCart(+b.dataset.remove);
+  });
+
+  footer.innerHTML = `
+    <div class="summary-row"><span>Subtotal</span><span>₹${subtotal}</span></div>
+    <div class="summary-row"><span>GST (5%)</span><span>₹${gst}</span></div>
+    <div class="summary-row"><span>Delivery ${delivery===0?'(Free 🎉)':''}</span><span>₹${delivery}</span></div>
+    <div class="summary-row total"><span>Grand Total</span><span>₹${total}</span></div>
+    <button class="btn-primary" id="checkoutBtn">Proceed to Checkout →</button>`;
+  $("checkoutBtn").onclick = openCheckout;
+}
+
+function updateAll(){renderMenu();renderPopular();renderCart();}
+
+/* ============================================================
+   CHECKOUT (Connected to Backend POST /api/orders)
+   ============================================================ */
+function populateSlots(dateInputId, selectId){
+  const sel = $(selectId);
+  const dateInput = $(dateInputId);
+  const now = new Date();
+  const min = new Date(now.getTime() + 45*60000);
+  const todayStr = now.toISOString().slice(0,10);
+  const maxDate = new Date(now.getTime() + 7*24*60*60000).toISOString().slice(0,10);
+  dateInput.min = todayStr;
+  dateInput.max = maxDate;
+  if(!dateInput.value || dateInput.value < todayStr) dateInput.value = todayStr;
+
+  const isToday = dateInput.value === todayStr;
+  const slots = [];
+  if(isToday){
+    const m = min.getMinutes();
+    min.setMinutes(m<=30?30:60,0,0);
+    const end = new Date(now); end.setHours(23,0,0,0);
+    for(let t=new Date(min); t<=end; t=new Date(t.getTime()+30*60000)){
+      slots.push(new Date(t));
+    }
+  } else {
+    const base = new Date(dateInput.value+"T10:00:00");
+    for(let i=0;i<24;i++) slots.push(new Date(base.getTime()+i*30*60000));
+  }
+  sel.innerHTML = slots.length
+    ? slots.map(d=>{
+        const hh=d.getHours(), mm=d.getMinutes();
+        const label=`${((hh+11)%12+1)}:${String(mm).padStart(2,'0')} ${hh<12?'AM':'PM'}`;
+        return `<option value="${d.toISOString()}">${label}</option>`;
+      }).join("")
+    : `<option disabled>No slots available today</option>`;
+}
+function buildTimeSlots(){ populateSlots("scheduleDate","scheduleTime"); }
+
+function openCheckout(){
+  if (!authToken) {
+    toast("Please sign in to proceed to checkout");
+    openAuthModal("login");
+    return;
+  }
+  const {subtotal,gst,delivery,total,count} = cartTotals();
+  if (count === 0) {
+    toast("Your cart is empty");
+    return;
+  }
+  $("checkoutSummary").innerHTML = `
+    <div style="background:linear-gradient(135deg,var(--surface-2),var(--primary-soft));padding:14px;border-radius:var(--radius);margin:14px 0;border:1.5px solid var(--border)">
+      <div class="summary-row"><span>Subtotal</span><span>₹${subtotal}</span></div>
+      <div class="summary-row"><span>GST + Delivery</span><span>₹${gst+delivery}</span></div>
+      <div class="summary-row total"><span>Total</span><span>₹${total}</span></div>
+    </div>`;
+  $("addressInput").value = state.settings.address || "";
+  $("phoneInput").value = state.settings.phone || (currentUser && currentUser.phone) || "";
+  buildTimeSlots();
+  closeDrawer();
+  openModal("checkoutModal");
+}
+
+document.querySelectorAll("#timeOptions .pay-option").forEach(p=>{
+  p.onclick=()=>{
+    document.querySelectorAll("#timeOptions .pay-option").forEach(x=>x.classList.remove("active"));
+    p.classList.add("active");
+    state.deliveryTime = p.dataset.time;
+    const show = state.deliveryTime === "later";
+    $("scheduleFields").style.display = show ? "grid" : "none";
+    $("scheduleHint").style.display = show ? "block" : "none";
+    if(show) buildTimeSlots();
+  };
+});
+$("scheduleDate").addEventListener("change", buildTimeSlots);
+
+document.querySelectorAll("#payOptions .pay-option").forEach(p=>{
+  p.onclick=()=>{
+    document.querySelectorAll("#payOptions .pay-option").forEach(x=>x.classList.remove("active"));
+    p.classList.add("active");
+    state.payment = p.dataset.pay;
+  };
+});
+
+$("placeOrderBtn").onclick = async ()=>{
+  if (!authToken) {
+    openAuthModal("login");
+    return;
+  }
+
+  const addr = $("addressInput").value.trim();
+  const phone = $("phoneInput").value.trim();
+  if(!addr){toast("Please enter delivery address");return;}
+  if(!/^\d{10}$/.test(phone)){toast("Enter a valid 10-digit phone");return;}
+
+  let scheduledFor = null;
+  if(state.deliveryTime === "later"){
+    const iso = $("scheduleTime").value;
+    if(!iso){toast("Please pick a delivery time slot");return;}
+    scheduledFor = new Date(iso);
+    if(scheduledFor.getTime() < Date.now() + 30*60000){
+      toast("Choose a slot at least 30 min from now");return;
+    }
+  }
+
+  const btn = $("placeOrderBtn");
+  btn.disabled = true;
+  btn.textContent = "Processing Order...";
+
+  try {
+    if (state.payment === "COD") {
+      const res = await apiPost("/orders", {
+        address: addr,
+        phone: phone,
+        payment_method: "COD",
+        scheduled_for: scheduledFor ? scheduledFor.toISOString() : null
+      });
+      await finishOrderPlacement(res.order);
+      return;
+    }
+
+    // Razorpay Flow (Online Payment)
+    const initRes = await apiPost("/payments/create-order", {
+      address: addr,
+      phone: phone,
+      payment_method: state.payment,
+      scheduled_for: scheduledFor ? scheduledFor.toISOString() : null
+    });
+
+    if (!initRes || !initRes.order_id) {
+      throw new Error(initRes.error || "Failed to initialize payment");
+    }
+
+    if (initRes.is_mock) {
+      // Simulation / Sandbox modal when real keys aren't in .env yet
+      $("rzpModalAmount").textContent = "₹" + (initRes.total || (initRes.amount / 100));
+      $("rzpModalOrderId").textContent = "#" + initRes.order_id;
+      openModal("rzpSandboxModal");
+
+      $("rzpSimulatePayBtn").onclick = async () => {
+        closeModal("rzpSandboxModal");
+        btn.textContent = "Verifying Payment...";
+        try {
+          const verifyRes = await apiPost("/payments/verify", {
+            order_id: initRes.order_id,
+            razorpay_order_id: initRes.razorpay_order_id,
+            razorpay_payment_id: "pay_sim_" + Date.now().toString(36),
+            razorpay_signature: "mock_signature_valid"
+          });
+          await finishOrderPlacement(verifyRes.order);
+        } catch (verErr) {
+          toast("Verification failed: " + verErr.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🎉 Place Order";
+        }
+      };
+      return;
+    }
+
+    // Live or Test Razorpay Checkout
+    if (typeof window.Razorpay === "undefined") {
+      toast("Razorpay SDK could not be loaded. Please check your internet connection.");
+      btn.disabled = false;
+      btn.textContent = "🎉 Place Order";
+      return;
+    }
+
+    const rzpOptions = {
+      key: initRes.key_id,
+      amount: initRes.amount,
+      currency: initRes.currency || "INR",
+      name: "Bites Food",
+      description: "Order #" + initRes.order_id,
+      image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=120&h=120&fit=crop&q=80",
+      order_id: initRes.razorpay_order_id,
+      prefill: {
+        name: currentUser ? currentUser.name : "",
+        email: currentUser ? currentUser.email : "",
+        contact: phone
+      },
+      theme: {
+        color: "#ff5e3a"
+      },
+      handler: async function (response) {
+        btn.textContent = "Verifying Payment...";
+        try {
+          const verifyRes = await apiPost("/payments/verify", {
+            order_id: initRes.order_id,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature
+          });
+          await finishOrderPlacement(verifyRes.order);
+        } catch (verErr) {
+          console.error("Payment verification error:", verErr);
+          toast("Payment verification failed: " + verErr.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🎉 Place Order";
+        }
+      },
+      modal: {
+        ondismiss: function () {
+          toast("Payment cancelled or closed.");
+          btn.disabled = false;
+          btn.textContent = "🎉 Place Order";
+        }
+      }
+    };
+
+    const rzp = new window.Razorpay(rzpOptions);
+    rzp.on("payment.failed", function (failResp) {
+      console.error("Razorpay payment error:", failResp.error);
+      toast("Payment failed: " + (failResp.error?.description || "Transaction declined"));
+      btn.disabled = false;
+      btn.textContent = "🎉 Place Order";
+    });
+    rzp.open();
+
+  } catch (err) {
+    console.error("Failed to place order:", err);
+    toast(err.message || "Failed to initiate payment");
+    btn.disabled = false;
+    btn.textContent = "🎉 Place Order";
+  }
+};
+
+async function finishOrderPlacement(order) {
+  await loadCartFromBackend();
+  state.currentOrder = order;
+  closeModal("checkoutModal");
+
+  playSound("success");
+  launchConfetti();
+
+  if(order.scheduled_for){
+    toast(`Scheduled for ${formatSlot(order.scheduled_for)} 🗓️`);
+    await loadOrderHistory();
+    openModal("historyModal");
+  } else {
+    openTracking(order.id);
+  }
+}
+
+function formatSlot(d){
+  const date = new Date(d);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const tomorrow = new Date(today.getTime()+86400000);
+  const dOnly = new Date(date); dOnly.setHours(0,0,0,0);
+  let day;
+  if(dOnly.getTime()===today.getTime()) day="Today";
+  else if(dOnly.getTime()===tomorrow.getTime()) day="Tomorrow";
+  else day = date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+  const hh=date.getHours(), mm=date.getMinutes();
+  const time=`${((hh+11)%12+1)}:${String(mm).padStart(2,'0')} ${hh<12?'AM':'PM'}`;
+  return `${day}, ${time}`;
+}
+
+/* ============================================================
+   LIVE TRACKING (Connected to Backend GET /api/orders/:id/track)
+   ============================================================ */
+function stopTrackingPoll(){
+  if(state.trackPollingTimer){
+    clearInterval(state.trackPollingTimer);
+    state.trackPollingTimer = null;
+  }
+}
+
+function closeTrackingModal(){
+  stopTrackingPoll();
+  closeModal("trackModal");
+}
+
+async function fetchLiveTrack(orderId){
+  try {
+    const track = await apiGet(`/orders/${orderId}/track`);
+    $("trackOrderId").textContent = track.order_id;
+    if (track.partner) {
+      $("partnerName").textContent = track.partner.name || "Rahul Kumar";
+      $("partnerAvatar").textContent = track.partner.initial || "R";
+    }
+
+    if (track.cancelled) {
+      $("etaTime").textContent = "Cancelled";
+      updateStepper(-1);
+      stopTrackingPoll();
+      return;
+    }
+
+    if (track.scheduled_for && new Date(track.scheduled_for).getTime() > Date.now()) {
+      $("etaTime").textContent = `Scheduled (${formatSlot(track.scheduled_for)})`;
+    } else {
+      $("etaTime").textContent = track.stage === 3 ? "Delivered! 🎉" : `${track.eta_minutes} min`;
+    }
+    updateStepper(track.stage);
+
+    if (track.stage === 3) {
+      stopTrackingPoll();
+      toast("Order delivered! Enjoy 🎉");
+      launchConfetti();
+    }
+  } catch (err) {
+    console.error("Error fetching live tracking:", err);
+  }
+}
+
+function openTracking(orderId){
+  stopTrackingPoll();
+  openModal("trackModal");
+  fetchLiveTrack(orderId);
+  // Poll backend every 4 seconds for real-time live progress & timing
+  state.trackPollingTimer = setInterval(() => {
+    fetchLiveTrack(orderId);
+  }, 4000);
+}
+
+function updateStepper(stage){
+  document.querySelectorAll("#stepper .step").forEach((el,i)=>{
+    el.classList.remove("done","active");
+    if (stage === -1) return;
+    if(i<stage) el.classList.add("done");
+    else if(i===stage) el.classList.add("active");
+  });
+  const validStage = Math.max(0, stage);
+  const pct = (validStage/(STAGES.length-1))*84;
+  $("stepperFill").style.width = (stage === -1 ? 0 : pct)+"%";
+  const mapPct = 5 + (validStage/3)*90;
+  $("mapDot").style.left = (stage === -1 ? 5 : mapPct)+"%";
+}
+
+/* ============================================================
+   ORDER HISTORY (Connected to Backend GET /api/orders)
+   ============================================================ */
+async function loadOrderHistory(){
+  const body = $("historyBody");
+  if (!authToken) {
+    body.innerHTML = `<div class="empty"><div class="empty-emoji">🔒</div><div>Please sign in to view your order history</div><button class="btn-primary" style="margin-top:14px;max-width:200px" onclick="closeModal('historyModal');openAuthModal('login')">Sign In</button></div>`;
+    return;
+  }
+
+  body.innerHTML = `<div class="empty"><div class="empty-emoji">⏳</div><div>Loading orders...</div></div>`;
+
+  try {
+    const data = await apiGet("/orders");
+    state.orders = (data && data.orders) || [];
+    renderHistory();
+  } catch (err) {
+    body.innerHTML = `<div class="empty"><div class="empty-emoji">⚠️</div><div>Failed to load order history</div></div>`;
+  }
+}
+
+function renderHistory(){
+  const body = $("historyBody");
+  if(!state.orders || state.orders.length===0){
+    body.innerHTML = `<div class="empty"><div class="empty-emoji">📭</div><div>No orders yet</div><div style="font-size:13px;color:var(--text-muted);margin-top:8px">Your order history will appear here.</div></div>`;
+    return;
+  }
+  body.innerHTML = state.orders.map(o=>{
+    const itemsList = o.items || [];
+    const itemsText = itemsList.map(i=>`${i.name} ×${i.quantity || i.qty || 1}`).join(', ') || 'Food items';
+    const placedDate = o.placed_at ? new Date(o.placed_at).toLocaleString() : (o.placedAt || 'Recent');
+
+    if(o.cancelled){
+      return `
+      <div class="history-item" style="opacity:.6">
+        <div>
+          <h4 style="text-decoration:line-through">${o.id}</h4>
+          <small>${itemsText}</small><br/>
+          <small>${placedDate} · ₹${o.total} · ${o.payment_method || o.payment || 'UPI'}</small>
+        </div>
+        <div style="text-align:right">
+          <span class="status-badge" style="background:linear-gradient(135deg,var(--danger),#e53935)">Cancelled</span>
+        </div>
+      </div>`;
+    }
+    const scheduled = o.scheduled_for ? new Date(o.scheduled_for) : (o.scheduledFor ? new Date(o.scheduledFor) : null);
+    const pending = scheduled && scheduled.getTime() > Date.now();
+    const badge = pending
+      ? `<span class="status-badge progress">🗓️ Scheduled</span>`
+      : `<span class="status-badge ${o.stage<3?'progress':''}">${STAGES[o.stage] || o.status}</span>`;
+    const sched = scheduled ? `<br/><small style="color:var(--primary);font-weight:600">🗓️ ${formatSlot(scheduled)}</small>` : '';
+    const addrLine = `<br/><small style="color:var(--text-muted)">📍 ${o.address}${o.phone?` · 📞 ${o.phone}`:''}</small>`;
+    
+    let actions = `<button style="color:var(--primary);font-size:12.5px;font-weight:700;margin-top:8px;padding:4px 8px;border-radius:8px;transition:all .2s" data-track="${o.id}">Track →</button>`;
+    if (pending || o.stage === 0) {
+      actions = `
+        <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap">
+          <button style="padding:5px 12px;border-radius:8px;background:var(--surface-2);color:var(--text);font-size:11px;font-weight:700;border:1.5px solid var(--border);transition:all .2s" data-reschedule="${o.id}">↻ Reschedule</button>
+          <button style="padding:5px 12px;border-radius:8px;background:transparent;color:var(--danger);font-size:11px;font-weight:700;border:1.5px solid var(--danger);transition:all .2s" data-cancel="${o.id}">✕ Cancel</button>
+          <button style="color:var(--primary);font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:8px;transition:all .2s" data-track="${o.id}">Track →</button>
+        </div>`;
+    }
+
+    return `
+    <div class="history-item">
+      <div style="flex:1">
+        <h4>${o.id}</h4>
+        <small>${itemsText}</small><br/>
+        <small>${placedDate} · ₹${o.total} · ${o.payment_method || o.payment || 'UPI'}</small>
+        ${sched}
+        ${addrLine}
+      </div>
+      <div style="text-align:right">
+        ${badge}
+        ${actions}
+      </div>
+    </div>`;
+  }).join("");
+
+  body.querySelectorAll("[data-track]").forEach(b=>{
+    b.onclick=()=>{
+      closeModal("historyModal");
+      openTracking(b.dataset.track);
+    };
+  });
+  body.querySelectorAll("[data-cancel]").forEach(b=>{
+    b.onclick=()=>openCancel(b.dataset.cancel);
+  });
+  body.querySelectorAll("[data-reschedule]").forEach(b=>{
+    b.onclick=()=>openReschedule(b.dataset.reschedule);
+  });
+}
+
+/* ============================================================
+   CANCEL & RESCHEDULE ORDER (Connected to Backend PUT)
+   ============================================================ */
+let pendingActionOrderId = null;
+
+function openCancel(id){
+  pendingActionOrderId = id;
+  $("cancelOrderId").textContent = id;
+  openModal("cancelModal");
+}
+
+$("confirmCancelBtn").onclick = async ()=>{
+  if(!pendingActionOrderId) return;
+  try {
+    const res = await apiPut(`/orders/${pendingActionOrderId}/cancel`);
+    toast(res.message || "Order cancelled & refund initiated ✓");
+    closeModal("cancelModal");
+    await loadOrderHistory();
+  } catch (err) {
+    console.error("Failed to cancel order:", err);
+  }
+};
+
+async function openReschedule(id){
+  pendingActionOrderId = id;
+  $("rescheduleOrderId").textContent = id;
+
+  try {
+    const res = await apiGet(`/orders/${id}`);
+    const o = res.order;
+    $("rescheduleAddress").value = o?.address || "";
+    $("reschedulePhone").value = o?.phone || "";
+    $("rescheduleDate").value = "";
+    populateSlots("rescheduleDate","rescheduleTime");
+    if(o?.scheduled_for){
+      const cur = new Date(o.scheduled_for);
+      const todayStr = new Date().toISOString().slice(0,10);
+      const curDateStr = cur.toISOString().slice(0,10);
+      if(curDateStr >= todayStr){
+        $("rescheduleDate").value = curDateStr;
+        populateSlots("rescheduleDate","rescheduleTime");
+        const opt = [...$("rescheduleTime").options].find(optElem=>optElem.value===cur.toISOString());
+        if(opt) $("rescheduleTime").value = cur.toISOString();
+      }
+    }
+  } catch (e) {
+    console.warn("Could not fetch order details for reschedule:", e);
+  }
+
+  openModal("rescheduleModal");
+}
+
+$("rescheduleDate").addEventListener("change", ()=>populateSlots("rescheduleDate","rescheduleTime"));
+
+$("confirmRescheduleBtn").onclick = async ()=>{
+  const addr = $("rescheduleAddress").value.trim();
+  const phone = $("reschedulePhone").value.trim();
+  const iso = $("rescheduleTime").value;
+  if(!addr){toast("Please enter delivery address");return;}
+  if(!/^\d{10}$/.test(phone)){toast("Enter a valid 10-digit phone");return;}
+  if(!iso){toast("Please pick a time slot");return;}
+  const newDate = new Date(iso);
+  if(newDate.getTime() < Date.now() + 30*60000){
+    toast("Choose a slot at least 30 min from now");return;
+  }
+
+  try {
+    const res = await apiPut(`/orders/${pendingActionOrderId}/reschedule`, {
+      address: addr,
+      phone: phone,
+      scheduled_for: newDate.toISOString()
+    });
+    toast(res.message || "Order rescheduled successfully ✓");
+    closeModal("rescheduleModal");
+    await loadOrderHistory();
+  } catch (err) {
+    console.error("Failed to reschedule order:", err);
+  }
+};
+
+/* ============================================================
+   UI HELPERS & MODALS
+   ============================================================ */
+function openDrawer(){$("cartDrawer").classList.add("open");$("overlay").classList.add("open");}
+function closeDrawer(){$("cartDrawer").classList.remove("open");$("overlay").classList.remove("open");}
+function openModal(id){$(id).classList.add("open");}
+function closeModal(id){$(id).classList.remove("open");}
+
+function getProductExtraInfo(item) {
+  let ingredients = "Fresh ingredients, hand-picked herbs, and house-blended spices.";
+  let allergens = "None";
+  const name = item.name.toLowerCase();
+  
+  if (name.includes("paneer")) {
+    ingredients = "Fresh cottage cheese (paneer) cubes, spiced yogurt marinade, bell peppers, onions, ginger-garlic paste, garam masala.";
+    allergens = "Contains Dairy";
+  } else if (name.includes("chicken")) {
+    ingredients = "Tender chicken pieces, yogurt marinade, Kashmiri red chili powder, ginger-garlic paste, cream, tomato gravy, butter.";
+    allergens = "Contains Dairy (butter & cream)";
+  } else if (name.includes("biryani") && name.includes("veg")) {
+    ingredients = "Basmati rice, mixed garden vegetables, aromatic whole spices, saffron, ghee, mint, rose water.";
+    allergens = "Contains Dairy (ghee)";
+  } else if (name.includes("biryani")) {
+    ingredients = "Basmati rice, tender spiced meat, aromatic spices, saffron, ghee, mint, caramelized onions.";
+    allergens = "Contains Dairy (ghee)";
+  } else if (name.includes("spring roll") || name.includes("samosa")) {
+    ingredients = "Refined wheat flour wrapper, spiced vegetable/potato filling, whole cumin, coriander, fried.";
+    allergens = "Contains Wheat & Gluten";
+  } else if (name.includes("fish")) {
+    ingredients = "Fresh fish fillets, chickpea flour, ginger-garlic paste, lemon juice, ajwain, spices.";
+    allergens = "Contains Fish";
+  } else if (name.includes("gulab jamun") || name.includes("rasmalai") || name.includes("kulfi")) {
+    ingredients = "Milk solids, saffron, green cardamom, rose water, nuts.";
+    allergens = "Contains Dairy & Nuts";
+  } else if (name.includes("brownie") || name.includes("cheesecake")) {
+    ingredients = "Cocoa, cream cheese, sugar, wheat flour, dairy butter.";
+    allergens = "Contains Dairy & Gluten";
+  } else if (name.includes("shake") || name.includes("coffee") || name.includes("lassi")) {
+    ingredients = "Chilled milk / fresh yogurt, natural flavors, sweetener.";
+    allergens = "Contains Dairy";
+  }
+  return { ingredients, allergens };
+}
+
+function getProductNutrients(item) {
+  let hash = 0;
+  for (let i = 0; i < item.name.length; i++) {
+    hash = item.name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  let baseCalories = item.cat === "Combos" ? 850 : (item.cat === "Main Course" ? 520 : 250);
+  let baseProtein = item.veg ? 14 : 26;
+  let baseCarbs = 45;
+  let baseFat = 14;
+  let basePrep = 15;
+
+  const calories = Math.round(baseCalories * (1 + (Math.abs(hash) % 10 - 5) / 100));
+  const protein = Math.round(baseProtein * (1 + (Math.abs(hash) % 8 - 4) / 100));
+  const carbs = Math.round(baseCarbs * (1 + (Math.abs(hash) % 12 - 6) / 100));
+  const fat = Math.round(baseFat * (1 + (Math.abs(hash) % 6 - 3) / 100));
+  const minutes = Math.round(basePrep + (Math.abs(hash) % 5 - 2));
+
+  return {
+    calories: `${calories} kcal`,
+    protein: `${protein}g`,
+    carbs: `${carbs}g`,
+    fat: `${fat}g`,
+    prepTime: `${minutes} mins`
+  };
+}
+
+function playSound(type) {
+  if (!state.settings || !state.settings.sounds) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    
+    if (type === "success") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+      osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } else if (type === "click") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(280, ctx.currentTime);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.08);
+    } else if (type === "add") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.22);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.22);
+    }
+  } catch (e) {}
+}
+
+function openSettingsModal(){
+  $("settingsName").value = state.settings.name || (currentUser && currentUser.name) || "";
+  $("settingsPhone").value = state.settings.phone || (currentUser && currentUser.phone) || "";
+  $("settingsAddress").value = state.settings.address || "";
+  $("settingsAnimations").checked = !!state.settings.animations;
+  $("settingsSounds").checked = !!state.settings.sounds;
+  $("settingsAllergen").value = state.settings.allergen || "None";
+  openModal("settingsModal");
+}
+
+function saveSettings(){
+  state.settings.name = $("settingsName").value.trim() || "Customer";
+  state.settings.phone = $("settingsPhone").value.trim();
+  state.settings.address = $("settingsAddress").value.trim();
+  state.settings.animations = $("settingsAnimations").checked;
+  state.settings.sounds = $("settingsSounds").checked;
+  state.settings.allergen = $("settingsAllergen").value;
+  
+  localStorage.setItem("bitesSettings", JSON.stringify(state.settings));
+  
+  if (state.settings.animations) {
+    document.body.classList.remove("no-animations");
+  } else {
+    document.body.classList.add("no-animations");
+  }
+  
+  renderMenu();
+  renderPopular();
+  closeModal("settingsModal");
+  playSound("success");
+  toast("Settings saved successfully! ✓");
+}
+
+async function openProductDetail(id, event) {
+  if (event && event.target.closest('[data-add], .qty-ctrl, button')) {
+    return;
+  }
+
+  // Use backend single item endpoint GET /api/menu/:id
+  let item = MENU.find(m => m.id === id);
+  try {
+    const single = await apiGet(`/menu/${id}`);
+    if (single) {
+      item = {
+        ...single,
+        desc: single.description || single.desc || "",
+        cat: single.category || single.cat || "Main Course",
+        price: single.price,
+        veg: Boolean(single.veg),
+        rating: single.rating || 4.5,
+        img: single.image_url || single.img || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop&q=80"
+      };
+    }
+  } catch (e) {}
+
+  if (!item) return;
+
+  const isVegTag = item.veg 
+    ? `<span style="background:var(--success-soft);color:var(--success);padding:4px 10px;border-radius:var(--radius-full);font-size:12px;font-weight:700">🟢 Vegetarian</span>` 
+    : `<span style="background:var(--danger-soft);color:var(--danger);padding:4px 10px;border-radius:var(--radius-full);font-size:12px;font-weight:700">🔴 Non-Vegetarian</span>`;
+
+  const extraInfo = getProductExtraInfo(item);
+  const nutrients = getProductNutrients(item);
+
+  $("pmTitle").textContent = item.name;
+  $("pmBody").innerHTML = `
+    <div style="width:100%;height:220px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)">
+      <img src="${item.img}" style="width:100%;height:100%;object-fit:cover" />
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      ${isVegTag}
+      <span style="font-size:14px;color:var(--text-muted);font-weight:600">⭐ ${item.rating} / 5.0 Rating</span>
+    </div>
+    <p style="font-size:14.5px;color:var(--text-secondary);line-height:1.6">${item.desc}</p>
+    
+    <div style="border-top:1.5px solid var(--border);padding-top:12px">
+      <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.5;margin-bottom:8px">
+        <strong style="color:var(--text)">Ingredients:</strong> ${extraInfo.ingredients}
+      </p>
+      <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.5">
+        <strong style="color:var(--text)">Allergens:</strong> <span style="color:var(--danger);font-weight:600">${extraInfo.allergens}</span>
+      </p>
+    </div>
+
+    <div style="border-top:1.5px solid var(--border);padding-top:12px">
+      <h4 style="font-family:'Fredoka',sans-serif;font-weight:700;margin-bottom:10px">Nutritional Value & Info</h4>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center">
+        <div style="background:var(--surface-2);padding:10px;border-radius:var(--radius-sm)">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Calories</div>
+          <div style="font-size:16px;font-weight:800;color:var(--primary);margin-top:4px">${nutrients.calories}</div>
+        </div>
+        <div style="background:var(--surface-2);padding:10px;border-radius:var(--radius-sm)">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Protein</div>
+          <div style="font-size:16px;font-weight:800;color:var(--text);margin-top:4px">${nutrients.protein}</div>
+        </div>
+        <div style="background:var(--surface-2);padding:10px;border-radius:var(--radius-sm)">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Carbs</div>
+          <div style="font-size:16px;font-weight:800;color:var(--text);margin-top:4px">${nutrients.carbs}</div>
+        </div>
+        <div style="background:var(--surface-2);padding:10px;border-radius:var(--radius-sm)">
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Fat</div>
+          <div style="font-size:16px;font-weight:800;color:var(--text);margin-top:4px">${nutrients.fat}</div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="display:flex;align-items:center;justify-content:space-between;border-top:1.5px solid var(--border);padding-top:12px;margin-top:4px">
+      <div>
+        <div style="font-size:11px;color:var(--text-muted);font-weight:600">Preparation Time</div>
+        <div style="font-size:14px;font-weight:700;color:var(--text);margin-top:2px">⏰ ${nutrients.prepTime}</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text-muted);font-weight:600">Portion Size</div>
+        <div style="font-size:14px;font-weight:700;color:var(--text);margin-top:2px">👥 ${item.cat === 'Combos' ? 'Serves 2-4' : 'Serves 1'}</div>
+      </div>
+    </div>
+    
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;background:var(--surface-3);padding:12px 16px;border-radius:var(--radius-sm)">
+      <span style="font-size:20px;font-weight:800;color:var(--text)">₹${item.price}</span>
+      <button class="primary-btn" style="padding:10px 24px;font-size:14px" onclick="addToCart(${item.id}); closeModal('productModal');">Add to Cart 🛒</button>
+    </div>
+  `;
+  openModal('productModal');
+}
+
+let toastTimer;
+function toast(msg){
+  const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2800);
+}
+
+/* ============================================================
+   CONFETTI & PARTICLES
+   ============================================================ */
+function launchConfetti(){
+  const canvas = $("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ["#ff5722","#ff9800","#4caf50","#2196f3","#e91e63","#ffeb3b","#9c27b0"];
+  const particles = [];
+  const count = 120;
+
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: canvas.width/2 + (Math.random()-0.5)*200,
+      y: canvas.height/2,
+      vx: (Math.random()-0.5)*16,
+      vy: Math.random()*-18 - 4,
+      w: Math.random()*10+4,
+      h: Math.random()*6+2,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*360,
+      rotV: (Math.random()-0.5)*12,
+      gravity: 0.35+Math.random()*0.15,
+      opacity: 1,
+    });
+  }
+
+  let frame = 0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let alive = false;
+    particles.forEach(p=>{
+      if(p.opacity<=0) return;
+      alive = true;
+      p.x += p.vx;
+      p.vy += p.gravity;
+      p.y += p.vy;
+      p.rot += p.rotV;
+      p.vx *= 0.99;
+      if(frame>50) p.opacity -= 0.015;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot*Math.PI/180);
+      ctx.globalAlpha = Math.max(0,p.opacity);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    frame++;
+    if(alive && frame < 200) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+function initHeroParticles(){
+  const hero = $("heroSection");
+  const emojis = ["🍕","🌮","🍔","🍟","🌶️","🧁","🍩","🥐","🍰","🍣"];
+  for(let i=0;i<8;i++){
+    const span = document.createElement("span");
+    span.className = "hero-particle";
+    span.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    span.style.left = Math.random()*90+5+"%";
+    span.style.bottom = "-30px";
+    span.style.animationDuration = 6+Math.random()*8+"s";
+    span.style.animationDelay = Math.random()*6+"s";
+    span.style.fontSize = 18+Math.random()*16+"px";
+    hero.appendChild(span);
+  }
+}
+
+function initScrollEffects(){
+  const header = $("mainHeader");
+  let ticking = false;
+  window.addEventListener("scroll",()=>{
+    if(!ticking){
+      requestAnimationFrame(()=>{
+        if(window.scrollY > 10){
+          header.classList.add("scrolled");
+        } else {
+          header.classList.remove("scrolled");
+        }
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("active");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+}
+
+function initHeroParticleTrail() {
+  const hero = $("heroSection");
+  if (!hero) return;
+  const emojis = ["🍕", "🍔", "🍣", "🍩", "🧁", "🌶️", "🥬", "🧀", "🍟", "🥤"];
+
+  hero.addEventListener("mousemove", (e) => {
+    if (Math.random() > 0.08) return;
+    const rect = hero.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    const p = document.createElement("span");
+    p.className = "hero-mouse-particle";
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = `${x}px`;
+    p.style.top = `${y}px`;
+    
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 25 + Math.random() * 45;
+    const tx = Math.cos(angle) * speed;
+    const ty = Math.sin(angle) * speed;
+
+    p.style.setProperty("--tx", `${tx}px`);
+    p.style.setProperty("--ty", `${ty}px`);
+    hero.appendChild(p);
+    setTimeout(() => p.remove(), 800);
+  });
+}
+
+/* ============================================================
+   AUTHENTICATION (Connected to Backend POST & GET /api/auth)
+   ============================================================ */
+function initAuthBg(){
+  const bg = $("authBg");
+  if(!bg) return;
+  const foods = ["🍔","🍕","🍗","🍛","🍜","🥘","🍲","🧀","🥟","🍚","🍱","🥗","🍰","🍫","🍩","🍦","🥤","🍵","☕","🍋","🥭"];
+  for(let i=0;i<20;i++){
+    const span = document.createElement("span");
+    span.textContent = foods[Math.floor(Math.random()*foods.length)];
+    span.style.left = Math.random()*90+5+"%";
+    span.style.top = Math.random()*90+5+"%";
+    span.style.animationDelay = Math.random()*8+"s";
+    span.style.animationDuration = 8+Math.random()*8+"s";
+    bg.appendChild(span);
+  }
+}
+
+function switchAuthTab(tab){
+  const loginTab = $("tabLoginBtn");
+  const regTab = $("tabRegisterBtn");
+  const loginForm = $("loginForm");
+  const regForm = $("registerForm");
+  const errBox = $("authError");
+  errBox.classList.remove("show");
+
+  if(tab === "login"){
+    loginTab.classList.add("active");
+    regTab.classList.remove("active");
+    loginForm.classList.add("active");
+    regForm.classList.remove("active");
+  } else {
+    regTab.classList.add("active");
+    loginTab.classList.remove("active");
+    regForm.classList.add("active");
+    loginForm.classList.remove("active");
+  }
+}
+
+function openAuthModal(tab = "login"){
+  switchAuthTab(tab);
+  $("authScreen").classList.remove("hidden");
+}
+
+function closeAuthModal(){
+  $("authScreen").classList.add("hidden");
+}
+
+function updateAuthUI(user){
+  currentUser = user;
+  if(user && authToken){
+    const name = user.name || "Customer";
+    const initial = name.charAt(0).toUpperCase();
+    $("userAvatar").textContent = initial;
+    $("userName").textContent = name;
+    $("userProfileBtn").style.display = "flex";
+    $("signInBtn").style.display = "none";
+    if (user.phone && !state.settings.phone) {
+      state.settings.phone = user.phone;
+    }
+  } else {
+    $("userProfileBtn").style.display = "none";
+    $("signInBtn").style.display = "flex";
+  }
+}
+
+function openUserModal(){
+  if (!currentUser) return;
+  $("modalUserAvatar").textContent = (currentUser.name || "C").charAt(0).toUpperCase();
+  $("modalUserName").textContent = currentUser.name || "Customer";
+  $("modalUserEmail").textContent = currentUser.email || "";
+  $("modalUserPhone").textContent = currentUser.phone ? `Phone: ${currentUser.phone}` : "Phone: Not provided";
+  openModal("userModal");
+}
+
+function handleLogout(){
+  authToken = "";
+  currentUser = null;
+  localStorage.removeItem("bites_token");
+  localStorage.removeItem("bites_user");
+  state.cart = {};
+  state.cartSummary = {subtotal:0, gst:0, delivery:0, total:0, count:0};
+  updateAuthUI(null);
+  closeModal("userModal");
+  toast("Logged out successfully");
+  renderCart();
+  renderMenu();
+  renderPopular();
+}
+
+async function handleLoginSubmit(e){
+  e.preventDefault();
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  const btn = $("loginSubmitBtn");
+  const errBox = $("authError");
+
+  errBox.classList.remove("show");
+  errBox.textContent = "";
+  btn.classList.add("loading");
+  btn.disabled = true;
+
+  try {
+    const res = await apiPost("/auth/login", { email, password });
+    if(res.token){
+      authToken = res.token;
+      currentUser = res.user;
+      localStorage.setItem("bites_token", authToken);
+      localStorage.setItem("bites_user", JSON.stringify(currentUser));
+      updateAuthUI(currentUser);
+      closeAuthModal();
+      toast(`Welcome back, ${currentUser.name}! 👋`);
+      await loadCartFromBackend();
+    }
+  } catch (err) {
+    errBox.textContent = err.message || "Invalid email or password.";
+    errBox.classList.add("show");
+  } finally {
+    btn.classList.remove("loading");
+    btn.disabled = false;
+  }
+}
+
+async function handleRegisterSubmit(e){
+  e.preventDefault();
+  const name = $("regName").value.trim();
+  const email = $("regEmail").value.trim();
+  const phone = $("regPhone").value.trim();
+  const password = $("regPassword").value;
+  const btn = $("registerSubmitBtn");
+  const errBox = $("authError");
+
+  errBox.classList.remove("show");
+  errBox.textContent = "";
+
+  if(!/^\d{10}$/.test(phone)){
+    errBox.textContent = "Please enter a valid 10-digit phone number.";
+    errBox.classList.add("show");
+    return;
+  }
+
+  btn.classList.add("loading");
+  btn.disabled = true;
+
+  try {
+    const res = await apiPost("/auth/register", { name, email, phone, password });
+    if(res.token){
+      authToken = res.token;
+      currentUser = res.user;
+      localStorage.setItem("bites_token", authToken);
+      localStorage.setItem("bites_user", JSON.stringify(currentUser));
+      updateAuthUI(currentUser);
+      closeAuthModal();
+      toast(`Welcome to Bites, ${currentUser.name}! 🎉`);
+      await loadCartFromBackend();
+    }
+  } catch (err) {
+    errBox.textContent = err.message || "Registration failed. Please try again.";
+    errBox.classList.add("show");
+  } finally {
+    btn.classList.remove("loading");
+    btn.disabled = false;
+  }
+}
+
+async function checkAuthOnLoad(){
+  authToken = localStorage.getItem("bites_token") || "";
+  if(!authToken){
+    updateAuthUI(null);
+    return;
+  }
+  try {
+    const data = await apiGet("/auth/me");
+    if(data && data.user){
+      currentUser = data.user;
+      localStorage.setItem("bites_user", JSON.stringify(currentUser));
+      updateAuthUI(currentUser);
+      await loadCartFromBackend();
+    } else {
+      updateAuthUI(null);
+    }
+  } catch (err) {
+    console.warn("Session check returned error:", err);
+  }
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+$("cartBtn").onclick = openDrawer;
+$("closeCart").onclick = closeDrawer;
+$("overlay").onclick = closeDrawer;
+$("historyBtn").onclick = async ()=>{
+  await loadOrderHistory();
+  openModal("historyModal");
+};
+$("searchInput").oninput = e=>{state.search=e.target.value;renderMenu();};
+$("vegOnly").onchange = e=>{state.vegOnly=e.target.checked;renderMenu();};
+$("themeBtn").onclick = ()=>{
+  document.documentElement.classList.toggle("dark");
+  $("themeBtn").textContent = document.documentElement.classList.contains("dark") ? "☀️" : "🌙";
+};
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderChips();
+initHeroParticles();
+initScrollEffects();
+initHeroParticleTrail();
+initAuthBg();
+
+if (state.settings && !state.settings.animations) {
+  document.body.classList.add("no-animations");
+}
+
+window.addEventListener('load', async () => {
+  // Load real menu from backend
+  await loadMenuFromBackend();
+
+  // Check auth & restore user session
+  await checkAuthOnLoad();
+
+  // Dismiss splash screen loader
+  setTimeout(() => {
+    const loader = $("splashLoader");
+    if(loader) {
+      loader.classList.add("fade-out");
+      setTimeout(() => loader.remove(), 600);
+    }
+  }, 1000);
+});
+</script>
+</body>
+</html>
